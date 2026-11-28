@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papan Status PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: papan TV satu layar — ringkasan jumlah PC kosong di atas, denah per zona di bawah. Desain gelap (sengaja satu tema, untuk TV di ruangan warnet). */
+:root{
+  --bg:#0e1520; --panel:#151f2d; --line:#24324a; --fg:#e8eef7; --muted:#8696ad;
+  --free:#2ecc7a; --free-ink:#06210f; --busy:#3a2630; --busy-mark:#ff5d6c;
+  --warn:#ffb547; --accent:#5aa9ff;
+  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3.2vw,2.4rem);margin:0;letter-spacing:.02em;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.clock{font-family:var(--display);font-size:clamp(1.4rem,3vw,2.2rem);font-variant-numeric:tabular-nums;text-align:right}
+.upd{color:var(--muted);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.upd.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--free);margin-right:6px;vertical-align:middle;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.demo{border:1px dashed var(--line);color:var(--muted);font-size:.82rem;padding:8px 12px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.demo button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.demo button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stale{display:none;background:var(--warn);color:#2a1900;font-weight:600;padding:12px 16px;border-radius:8px}
+body.is-stale .stale{display:block}
+body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat .v{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:1rem;color:var(--muted);font-weight:500}
+.stat.hl .v{color:var(--free)}
+.zone{display:grid;gap:10px;transition:opacity .3s}
+.zone h2{font-family:var(--display);font-size:1.15rem;margin:0;display:flex;gap:10px;align-items:baseline;letter-spacing:.04em}
+.zone h2 span{font-family:var(--body);font-size:.85rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pc{border-radius:10px;padding:12px 10px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid transparent;transition:background .4s,color .4s,transform .4s}
+.pc .id{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.02em;overflow-wrap:anywhere}
+.pc .st{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.pc.free{background:var(--free);color:var(--free-ink)}
+.pc.busy{background:var(--busy);color:#c9b3bb;border-color:#4a3040}
+.pc.busy .st{color:var(--busy-mark)}
+.pc.flash{transform:scale(1.05)}
+.pc .id.long{font-size:.8rem}
+.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--muted);font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Status PC Warnet</h1>
+      <div class="sub">Buka 24 jam · hijau = PC kosong, langsung datang saja</div>
+    </div>
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="upd live" id="upd">Diperbarui barusan</div>
+    </div>
+  </header>
+
+  <div class="stale" role="alert">Data tidak diperbarui lebih dari 2 menit. Status di bawah mungkin tidak akurat.</div>
+
+  <section class="summary" aria-label="Ringkasan">
+    <div class="stat hl"><div class="k">PC kosong</div><div class="v" id="sFree">0</div></div>
+    <div class="stat"><div class="k">Reguler kosong</div><div class="v" id="sReg">0</div></div>
+    <div class="stat"><div class="k">VIP kosong</div><div class="v" id="sVip">0</div></div>
+  </section>
+
+  <section class="zone" aria-labelledby="zReg">
+    <h2 id="zReg">REGULER <span id="cReg"></span></h2>
+    <div class="grid" id="gReg"></div>
+  </section>
+
+  <section class="zone" aria-labelledby="zVip">
+    <h2 id="zVip">VIP <span id="cVip"></span></h2>
+    <div class="grid" id="gVip"></div>
+  </section>
+
+  <div class="legend">
+    <span><i style="background:var(--free)"></i>Kosong</span>
+    <span><i style="background:var(--busy);border:1px solid #4a3040"></i>Sedang dipakai</span>
+  </div>
+</div>
+
+<script>
+// ===== PENGATURAN (isi sesuai PANDUAN-PUBLIK.txt) =====
+const NAMA_WARNET = "WarnetGR";   // contoh: "Warnet Classy"
+const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";         // contoh: "https://namawarnet-default-rtdb.asia-southeast1.firebasedatabase.app"
+// =======================================================
+
+const $=id=>document.getElementById(id);
+const els={};
+let pcs=[], hb=0;
+document.title="Status PC "+NAMA_WARNET;
+$("title").textContent="Status PC "+NAMA_WARNET;
+
+function ensureTiles(list){
+  const key=list.map(p=>p.id+p.zone).join("|");
+  if(ensureTiles.key===key) return;
+  ensureTiles.key=key;
+  $("gReg").innerHTML=""; $("gVip").innerHTML="";
+  list.forEach(p=>{
+    const d=document.createElement("div");
+    d.innerHTML=`<div class="id${p.id.length>8?' long':''}"></div><div class="st"></div>`;
+    d.querySelector(".id").textContent=p.id;
+    (p.zone==="vip"?$("gVip"):$("gReg")).appendChild(d);
+    els[p.id]=d;
+  });
+}
+function render(prev){
+  ensureTiles(pcs);
+  pcs.forEach(p=>{
+    const d=els[p.id];
+    d.className="pc "+(p.busy?"busy":"free");
+    d.querySelector(".st").textContent=p.busy?"Dipakai":"Kosong";
+    d.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai":"kosong"}`);
+    if(prev&&prev[p.id]!==undefined&&prev[p.id]!==p.busy){d.classList.add("flash");setTimeout(()=>d.classList.remove("flash"),500)}
+  });
+  const free=z=>pcs.filter(p=>!p.busy&&(!z||p.zone===z)).length;
+  const tot=z=>pcs.filter(p=>!z||p.zone===z).length;
+  $("sFree").innerHTML=`${free()} <small>dari ${tot()}</small>`;
+  $("sReg").innerHTML=`${free("reg")} <small>dari ${tot("reg")}</small>`;
+  $("sVip").innerHTML=`${free("vip")} <small>dari ${tot("vip")}</small>`;
+  $("cReg").textContent=`${free("reg")} kosong`;
+  $("cVip").textContent=`${free("vip")} kosong`;
+}
+function apply(data){
+  if(!data) return;
+  if(typeof data.hb==="number") hb=data.hb;
+  if(Array.isArray(data.pcs)&&data.pcs.length){
+    const prev={}; pcs.forEach(p=>prev[p.id]=p.busy);
+    pcs=data.pcs; render(prev);
+  }
+  tick();
+}
+// Firebase mengirim perubahan secara langsung (streaming), tanpa perlu refresh.
+function connect(){
+  if(!FIREBASE_URL){ $("upd").textContent="FIREBASE_URL belum diisi"; return; }
+  const es=new EventSource(FIREBASE_URL.replace(/\/$/,"")+"/status.json");
+  const onData=e=>{
+    try{
+      const m=JSON.parse(e.data);
+      if(m.path==="/") apply(m.data);
+      else if(m.path==="/hb") { hb=m.data; tick(); }
+      else apply(Object.assign({pcs},{[m.path.slice(1)]:m.data}));
+    }catch(err){}
+  };
+  es.addEventListener("put",onData);
+  es.addEventListener("patch",onData);
+  es.addEventListener("cancel",()=>{es.close();setTimeout(connect,5000)});
+}
+function tick(){
+  $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  if(!hb){ return; }
+  const s=Math.max(0,Math.round((Date.now()-hb)/1000));
+  $("upd").textContent=s<40?"Live":`Diperbarui ${s>=60?Math.floor(s/60)+" menit":s+" detik"} lalu`;
+  $("upd").classList.toggle("live",s<120);
+  document.body.classList.toggle("is-stale",s>=120);
+}
+$("upd").textContent="Menghubungkan...";
+connect();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
