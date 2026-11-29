@@ -48,6 +48,9 @@ body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
 .pc.free{background:var(--free);color:var(--free-ink)}
 .pc.busy{background:var(--busy);color:#c9b3bb;border-color:#4a3040}
 .pc.busy .st{color:var(--busy-mark)}
+.pc .sisa{font-family:var(--display);font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;color:#f1d9df}
+.pc.free .sisa,.pc .sisa:empty{display:none}
+.pc.low .sisa{color:var(--warn)}
 .pc.flash{transform:scale(1.05)}
 .pc .id.long{font-size:.8rem}
 .legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--muted);font-size:.85rem}
@@ -113,14 +116,41 @@ function ensureTiles(list){
   $("gReg").innerHTML=""; $("gVip").innerHTML="";
   list.forEach(p=>{
     const d=document.createElement("div");
-    d.innerHTML=`<div class="id${p.id.length>8?' long':''}"></div><div class="st"></div>`;
+    d.innerHTML=`<div class="id${p.id.length>8?' long':''}"></div><div class="sisa"></div><div class="st"></div>`;
     d.querySelector(".id").textContent=p.id;
     (p.zone==="vip"?$("gVip"):$("gReg")).appendChild(d);
     els[p.id]=d;
   });
 }
+// Sisa waktu: data PC boleh berisi `sisa` (menit, dihitung dari saat data diterima) atau `end` (epoch ms waktu habis).
+function setEnd(p){
+  const key=p.sisa+"|"+p.end;
+  if(p._key===key) return;
+  p._key=key;
+  if(typeof p.end==="number") p._end=p.end;
+  else if(typeof p.sisa==="number") p._end=Date.now()+p.sisa*60000;
+  else p._end=null;
+}
+function fmtSisa(ms){
+  const m=Math.ceil(ms/60000);
+  if(m<=0) return "Habis";
+  const j=Math.floor(m/60), r=m%60;
+  return j>0?`${j}j ${String(r).padStart(2,"0")}m`:`${m} mnt`;
+}
+function updateSisa(){
+  pcs.forEach(p=>{
+    const d=els[p.id]; if(!d) return;
+    const el=d.querySelector(".sisa");
+    const ada=p.busy&&p._end;
+    const left=ada?p._end-Date.now():0;
+    el.textContent=ada?fmtSisa(left):"";
+    d.classList.toggle("low",ada&&left<=10*60000);
+    d.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai"+(ada?", sisa "+fmtSisa(left):""):"kosong"}`);
+  });
+}
 function render(prev){
   ensureTiles(pcs);
+  pcs.forEach(setEnd);
   pcs.forEach(p=>{
     const d=els[p.id];
     d.className="pc "+(p.busy?"busy":"free");
@@ -135,12 +165,15 @@ function render(prev){
   $("sVip").innerHTML=`${free("vip")} <small>dari ${tot("vip")}</small>`;
   $("cReg").textContent=`${free("reg")} kosong`;
   $("cVip").textContent=`${free("vip")} kosong`;
+  updateSisa();
 }
 function apply(data){
   if(!data) return;
   if(typeof data.hb==="number") hb=data.hb;
   if(Array.isArray(data.pcs)&&data.pcs.length){
     const prev={}; pcs.forEach(p=>prev[p.id]=p.busy);
+    const old={}; pcs.forEach(p=>old[p.id]=p);
+    data.pcs.forEach(p=>{const o=old[p.id]; if(o&&o._key===(p.sisa+"|"+p.end)){p._key=o._key;p._end=o._end;}});
     pcs=data.pcs; render(prev);
   }
   tick();
@@ -163,6 +196,7 @@ function connect(){
 }
 function tick(){
   $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  updateSisa();
   if(!hb){ return; }
   const s=Math.max(0,Math.round((Date.now()-hb)/1000));
   $("upd").textContent=s<40?"Live":`Diperbarui ${s>=60?Math.floor(s/60)+" menit":s+" detik"} lalu`;
