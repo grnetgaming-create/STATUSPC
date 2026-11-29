@@ -56,6 +56,35 @@ body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
 .legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--muted);font-size:.85rem}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Booking */
+[hidden]{display:none!important}
+.pc.free{cursor:pointer}
+.pc.free:hover{filter:brightness(1.08)}
+.pc.free:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pc.free .st::after{content:" · Booking";font-weight:500;opacity:.75}
+.queue{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.queue.show{display:flex}
+.queue p{margin:0;color:var(--fg)}
+.queue p span{color:var(--muted)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn-wa{background:#25d366;color:#05210f}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.dim{opacity:.55}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(5,10,16,.7)}
+.dlg{display:grid;gap:14px;padding:20px}
+.dlg h3{font-family:var(--display);font-size:1.4rem;margin:0}
+.dlg .lead{margin:0;color:var(--muted);font-size:.92rem}
+.field{display:grid;gap:6px}
+.field label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.field input,.field select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.rules{margin:0;padding:12px 14px 12px 30px;background:var(--bg);border-radius:8px;font-size:.88rem;display:grid;gap:6px;color:#c9d4e3}
+.rules strong{color:var(--warn)}
+.err{color:var(--busy-mark);font-size:.85rem;margin:0}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -65,7 +94,7 @@ body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
   <header>
     <div>
       <h1 id="title">Status PC Warnet</h1>
-      <div class="sub">Buka 24 jam · hijau = PC kosong, langsung datang saja</div>
+      <div class="sub">Buka 24 jam · ketuk PC hijau untuk booking lewat WhatsApp</div>
     </div>
     <div>
       <div class="clock" id="clock">--:--</div>
@@ -91,15 +120,52 @@ body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
     <div class="grid" id="gVip"></div>
   </section>
 
+  <div class="queue" id="queue">
+    <p>Semua PC sedang penuh. <span id="qInfo"></span></p>
+    <button class="btn btn-wa" type="button" id="qBtn">Antre PC berikutnya</button>
+  </div>
+
   <div class="legend">
     <span><i style="background:var(--free)"></i>Kosong</span>
     <span><i style="background:var(--busy);border:1px solid #4a3040"></i>Sedang dipakai</span>
   </div>
 </div>
 
+<dialog id="dlg" aria-labelledby="dTitle">
+  <form class="dlg" id="dForm" method="dialog" novalidate>
+    <h3 id="dTitle">Booking PC</h3>
+    <p class="lead" id="dLead"></p>
+    <div class="field" id="fZone" hidden>
+      <label for="dZone">Zona yang diinginkan</label>
+      <select id="dZone"><option value="Bebas">Bebas (mana saja)</option><option value="Reguler">Reguler</option><option value="VIP">VIP</option></select>
+    </div>
+    <div class="field">
+      <label for="dUser">Username member</label>
+      <input id="dUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: krisna3">
+    </div>
+    <div class="field" id="fEta">
+      <label for="dEta">Perkiraan sampai</label>
+      <select id="dEta"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option></select>
+    </div>
+    <ul class="rules">
+      <li>Booking hanya untuk <b>member</b>.</li>
+      <li id="ruleTime">Wajib datang dalam <b>15 menit</b> setelah dikonfirmasi operator. Lewat dari itu, PC dilepas untuk pelanggan lain.</li>
+      <li>Booking berlaku setelah <b>dibalas operator</b> di WhatsApp.</li>
+      <li><strong>Jangan kirim password.</strong> Cukup username, login sendiri saat datang.</li>
+    </ul>
+    <p class="err" id="dErr" hidden></p>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" id="dCancel">Batal</button>
+      <a class="btn btn-wa" id="dWa" href="#" target="_blank" rel="noopener">Lanjut ke WhatsApp</a>
+    </div>
+  </form>
+</dialog>
+
 <script>
 // ===== PENGATURAN (isi sesuai PANDUAN-PUBLIK.txt) =====
 const NAMA_WARNET = "WarnetGR";   // contoh: "Warnet Classy"
+const NOMOR_WA = "";             // nomor WhatsApp booking, format 62xxxxxxxxxx (tanpa + dan tanpa 0 di depan). contoh: "6281234567890"
+const BATAS_DATANG = 15;         // menit, batas waktu pelanggan harus datang
 const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";         // contoh: "https://namawarnet-default-rtdb.asia-southeast1.firebasedatabase.app"
 // =======================================================
 
@@ -119,6 +185,8 @@ function ensureTiles(list){
     d.innerHTML=`<div class="id${p.id.length>8?' long':''}"></div><div class="sisa"></div><div class="st"></div>`;
     d.querySelector(".id").textContent=p.id;
     (p.zone==="vip"?$("gVip"):$("gReg")).appendChild(d);
+    d.addEventListener("click",()=>{const cur=pcs.find(x=>x.id===p.id); if(cur&&!cur.busy) openBooking(cur);});
+    d.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")){const cur=pcs.find(x=>x.id===p.id); if(cur&&!cur.busy){e.preventDefault();openBooking(cur);}}});
     els[p.id]=d;
   });
 }
@@ -154,6 +222,7 @@ function render(prev){
   pcs.forEach(p=>{
     const d=els[p.id];
     d.className="pc "+(p.busy?"busy":"free");
+    if(p.busy){ d.removeAttribute("tabindex"); d.removeAttribute("role"); } else { d.tabIndex=0; d.setAttribute("role","button"); }
     d.querySelector(".st").textContent=p.busy?"Dipakai":"Kosong";
     d.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai":"kosong"}`);
     if(prev&&prev[p.id]!==undefined&&prev[p.id]!==p.busy){d.classList.add("flash");setTimeout(()=>d.classList.remove("flash"),500)}
@@ -178,6 +247,70 @@ function apply(data){
   }
   tick();
 }
+
+// ===== BOOKING VIA WHATSAPP =====
+const dlg=$("dlg"); let mode=null;
+document.querySelectorAll("#ruleTime b").forEach(b=>b.textContent=BATAS_DATANG+" menit");
+function soonest(){
+  const t=pcs.filter(p=>p.busy&&p._end).sort((a,b)=>a._end-b._end);
+  return t.length?t[0]:null;
+}
+function openBooking(p){
+  mode={type:"pc",pc:p};
+  $("dTitle").textContent="Booking "+p.id;
+  $("dLead").textContent=`PC ${p.id} (${p.zone==="vip"?"VIP":"Reguler"}) sedang kosong. Isi data di bawah, lalu kirim lewat WhatsApp.`;
+  $("fZone").hidden=true; $("fEta").hidden=false;
+  showDlg();
+}
+function openQueue(){
+  const s=soonest();
+  mode={type:"antre",soon:s};
+  $("dTitle").textContent="Antre PC berikutnya";
+  $("dLead").textContent=s?`Semua PC penuh. Perkiraan paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end-Date.now())} lagi.`:"Semua PC penuh. Operator akan mengabari saat ada PC kosong.";
+  $("fZone").hidden=false; $("fEta").hidden=true;
+  showDlg();
+}
+function showDlg(){
+  $("dErr").hidden=true;
+  try{ $("dUser").value=localStorage.getItem("gr_user")||$("dUser").value; }catch(e){}
+  updateLink();
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  setTimeout(()=>$("dUser").focus(),50);
+}
+function message(){
+  const u=$("dUser").value.trim();
+  if(mode.type==="pc"){
+    return `Halo ${NAMA_WARNET}, saya mau booking PC ${mode.pc.id}.\nUsername member: ${u}\nPerkiraan sampai: ${$("dEta").value} menit lagi.\nSaya paham PC akan dilepas jika saya belum datang dalam ${BATAS_DATANG} menit setelah dikonfirmasi.`;
+  }
+  const s=mode.soon;
+  return `Halo ${NAMA_WARNET}, semua PC sedang penuh. Saya mau antre PC berikutnya.\nUsername member: ${u}\nZona: ${$("dZone").value}\n${s?`(Di halaman status, paling cepat kosong: ${s.id} sekitar ${fmtSisa(s._end-Date.now())} lagi.)\n`:""}Mohon dikabari jika PC sudah kosong.`;
+}
+function updateLink(){
+  const a=$("dWa"), u=$("dUser").value.trim(), num=NOMOR_WA.replace(/\D/g,"");
+  if(!num||!u){ a.classList.add("dim"); a.href="#"; return; }
+  a.classList.remove("dim");
+  a.href=`https://wa.me/${num}?text=${encodeURIComponent(message())}`;
+}
+["dUser","dEta","dZone"].forEach(id=>$(id).addEventListener("input",()=>{$("dErr").hidden=true;updateLink();}));
+["dEta","dZone"].forEach(id=>$(id).addEventListener("change",updateLink));
+$("dWa").addEventListener("click",e=>{
+  const num=NOMOR_WA.replace(/\D/g,""), u=$("dUser").value.trim();
+  if(!num){ e.preventDefault(); $("dErr").textContent="Nomor WhatsApp warnet belum diatur. Silakan hubungi operator langsung."; $("dErr").hidden=false; return; }
+  if(!u){ e.preventDefault(); $("dErr").textContent="Isi username member dulu. Booking hanya untuk member."; $("dErr").hidden=false; $("dUser").focus(); return; }
+  try{ localStorage.setItem("gr_user",u); }catch(err){}
+  updateLink();
+  setTimeout(()=>dlg.close&&dlg.close(),300);
+});
+$("dCancel").addEventListener("click",()=>dlg.close?dlg.close():dlg.removeAttribute("open"));
+dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
+$("qBtn").addEventListener("click",openQueue);
+function updateQueue(){
+  const full=pcs.length>0&&pcs.every(p=>p.busy);
+  $("queue").classList.toggle("show",full);
+  const s=soonest();
+  $("qInfo").textContent=full&&s?`Paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end-Date.now())} lagi.`:"";
+}
+
 // Firebase mengirim perubahan secara langsung (streaming), tanpa perlu refresh.
 function connect(){
   if(!FIREBASE_URL){ $("upd").textContent="FIREBASE_URL belum diisi"; return; }
@@ -195,6 +328,7 @@ function connect(){
   es.addEventListener("cancel",()=>{es.close();setTimeout(connect,5000)});
 }
 function tick(){
+  updateQueue();
   $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
   updateSisa();
   if(!hb){ return; }
