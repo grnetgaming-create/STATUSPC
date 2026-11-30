@@ -1,345 +1,1586 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Papan Status PC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Status PC WarnetGR · Denah 3D</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
+          sans: ['"Inter"', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
 <style>
-/* Layout: papan TV satu layar — ringkasan jumlah PC kosong di atas, denah per zona di bawah. Desain gelap (sengaja satu tema, untuk TV di ruangan warnet). */
-:root{
-  --bg:#0e1520; --panel:#151f2d; --line:#24324a; --fg:#e8eef7; --muted:#8696ad;
-  --free:#2ecc7a; --free-ink:#06210f; --busy:#3a2630; --busy-mark:#ff5d6c;
-  --warn:#ffb547; --accent:#5aa9ff;
-  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
-  --body:"Inter","Segoe UI",system-ui,sans-serif;
-  color-scheme:dark;
-}
-html,body{background:var(--bg);color:var(--fg)}
-body{font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px}
-.wrap{max-width:1280px;margin:0 auto;display:grid;gap:20px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3.2vw,2.4rem);margin:0;letter-spacing:.02em;text-wrap:balance}
-.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
-.clock{font-family:var(--display);font-size:clamp(1.4rem,3vw,2.2rem);font-variant-numeric:tabular-nums;text-align:right}
-.upd{color:var(--muted);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
-.upd.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--free);margin-right:6px;vertical-align:middle;animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-.demo{border:1px dashed var(--line);color:var(--muted);font-size:.82rem;padding:8px 12px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.demo button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
-.demo button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stale{display:none;background:var(--warn);color:#2a1900;font-weight:600;padding:12px 16px;border-radius:8px}
-body.is-stale .stale{display:block}
-body.is-stale .zone{opacity:.45;filter:grayscale(.6)}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.stat .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.stat .v{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat .v small{font-size:1rem;color:var(--muted);font-weight:500}
-.stat.hl .v{color:var(--free)}
-.zone{display:grid;gap:10px;transition:opacity .3s}
-.zone h2{font-family:var(--display);font-size:1.15rem;margin:0;display:flex;gap:10px;align-items:baseline;letter-spacing:.04em}
-.zone h2 span{font-family:var(--body);font-size:.85rem;color:var(--muted);font-weight:500;letter-spacing:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.pc{border-radius:10px;padding:12px 10px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid transparent;transition:background .4s,color .4s,transform .4s}
-.pc .id{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.02em;overflow-wrap:anywhere}
-.pc .st{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.pc.free{background:var(--free);color:var(--free-ink)}
-.pc.busy{background:var(--busy);color:#c9b3bb;border-color:#4a3040}
-.pc.busy .st{color:var(--busy-mark)}
-.pc .sisa{font-family:var(--display);font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;color:#f1d9df}
-.pc.free .sisa,.pc .sisa:empty{display:none}
-.pc.low .sisa{color:var(--warn)}
-.pc.flash{transform:scale(1.05)}
-.pc .id.long{font-size:.8rem}
-.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--muted);font-size:.85rem}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* Booking */
-[hidden]{display:none!important}
-.pc.free{cursor:pointer}
-.pc.free:hover{filter:brightness(1.08)}
-.pc.free:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.pc.free .st::after{content:" · Booking";font-weight:500;opacity:.75}
-.queue{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
-.queue.show{display:flex}
-.queue p{margin:0;color:var(--fg)}
-.queue p span{color:var(--muted)}
-.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn-wa{background:#25d366;color:#05210f}
-.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.btn.dim{opacity:.55}
-dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
-dialog::backdrop{background:rgba(5,10,16,.7)}
-.dlg{display:grid;gap:14px;padding:20px}
-.dlg h3{font-family:var(--display);font-size:1.4rem;margin:0}
-.dlg .lead{margin:0;color:var(--muted);font-size:.92rem}
-.field{display:grid;gap:6px}
-.field label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.field input,.field select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}
-.rules{margin:0;padding:12px 14px 12px 30px;background:var(--bg);border-radius:8px;font-size:.88rem;display:grid;gap:6px;color:#c9d4e3}
-.rules strong{color:var(--warn)}
-.err{color:var(--busy-mark);font-size:.85rem;margin:0}
-.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  [hidden] { display: none !important; }
+  @keyframes pulseDot { 50% { opacity: 0.3; } }
+  .live-dot { animation: pulseDot 1.8s infinite; }
+  dialog::backdrop { background: rgba(5, 10, 18, 0.75); backdrop-filter: blur(4px); }
 </style>
 </head>
-<body>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#0b111b] dark:text-slate-100 font-sans select-none transition-colors duration-200">
 
+<div class="relative w-full h-full flex flex-col">
 
-<div class="wrap">
-  <header>
-    <div>
-      <h1 id="title">Status PC Warnet</h1>
-      <div class="sub">Buka 24 jam · ketuk PC hijau untuk booking lewat WhatsApp</div>
+  <!-- Top HUD Bar -->
+  <header class="z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 bg-white/90 dark:bg-[#111927]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-500 font-display font-bold text-lg">
+        GR
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="pageTitle" class="font-display font-bold text-base sm:text-xl tracking-wide leading-tight">Status PC WarnetGR</h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Live Publik</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Ketuk PC kosong atau terpakai untuk booking / daftar antre lewat WhatsApp</p>
+      </div>
     </div>
-    <div>
-      <div class="clock" id="clock">--:--</div>
-      <div class="upd live" id="upd">Diperbarui barusan</div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold">
+        <span id="pReg" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">0 Reguler kosong</span>
+        <span id="pVip" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">0 VIP kosong</span>
+        <span id="pQueueCount" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">0 antre</span>
+      </div>
+
+      <div class="flex items-center bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium">
+        <button data-cam="all" class="cam-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Semua Lantai</button>
+        <button data-cam="f1" class="cam-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Lantai 1</button>
+        <button data-cam="f2" class="cam-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Lantai 2</button>
+        <button data-cam="reset" class="cam-btn px-2 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-500 transition" title="Reset Kamera">↺</button>
+      </div>
+
+      <div class="flex items-center gap-2.5 pl-1">
+        <button id="themeBtn" type="button" class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:border-blue-400 transition">
+          <span id="themeIcon">☀️ Terang</span>
+        </button>
+        <div class="text-right hidden md:block">
+          <div id="clock" class="font-display font-bold text-lg leading-none tabular-nums">--:--</div>
+          <div class="flex items-center justify-end gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+            <span id="updText">Menghubungkan...</span>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <div class="stale" role="alert">Data tidak diperbarui lebih dari 2 menit. Status di bawah mungkin tidak akurat.</div>
-
-  <section class="summary" aria-label="Ringkasan">
-    <div class="stat hl"><div class="k">PC kosong</div><div class="v" id="sFree">0</div></div>
-    <div class="stat"><div class="k">Reguler kosong</div><div class="v" id="sReg">0</div></div>
-    <div class="stat"><div class="k">VIP kosong</div><div class="v" id="sVip">0</div></div>
-  </section>
-
-  <section class="zone" aria-labelledby="zReg">
-    <h2 id="zReg">REGULER <span id="cReg"></span></h2>
-    <div class="grid" id="gReg"></div>
-  </section>
-
-  <section class="zone" aria-labelledby="zVip">
-    <h2 id="zVip">VIP <span id="cVip"></span></h2>
-    <div class="grid" id="gVip"></div>
-  </section>
-
-  <div class="queue" id="queue">
-    <p>Semua PC sedang penuh. <span id="qInfo"></span></p>
-    <button class="btn btn-wa" type="button" id="qBtn">Antre PC berikutnya</button>
+  <!-- Stale Data Banner -->
+  <div id="staleBanner" class="hidden z-20 px-4 py-2 bg-amber-500 text-amber-950 text-xs sm:text-sm font-semibold text-center">
+    Data tidak diperbarui lebih dari 2 menit. Status di denah mungkin belum terbaru.
   </div>
 
-  <div class="legend">
-    <span><i style="background:var(--free)"></i>Kosong</span>
-    <span><i style="background:var(--busy);border:1px solid #4a3040"></i>Sedang dipakai</span>
+  <!-- Main Workspace -->
+  <div class="relative flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- 3D Viewport -->
+    <div id="canvasContainer" class="relative flex-1 w-full h-full min-h-[340px]">
+      <canvas id="sceneCanvas"></canvas>
+
+      <div id="opSpeech" class="pointer-events-none absolute z-10 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold shadow-lg border border-slate-300 dark:border-slate-600 transition-opacity duration-300 opacity-0 -translate-x-1/2 -translate-y-full">
+        Selamat datang di WarnetGR!
+      </div>
+
+      <div id="hoverTip" class="pointer-events-none hidden sm:block absolute z-10 px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-xs font-display tracking-wide shadow-md border border-slate-700 opacity-0 transition-opacity duration-150">
+        GR-04 · Kosong
+      </div>
+
+      <div class="pointer-events-none absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-[#111927]/85 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 shadow">
+        <span>🏢 <strong>Kiri:</strong> Lantai 1 Reguler (13 PC)</span>
+        <span class="text-slate-400">|</span>
+        <span>👑 <strong>Kanan:</strong> Lantai 2 VIP (10 Unit)</span>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="z-20 w-full lg:w-[340px] xl:w-[360px] max-h-[46vh] lg:max-h-full overflow-y-auto bg-white/95 dark:bg-[#111927]/95 backdrop-blur-md border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col gap-3.5">
+
+      <!-- Selected Unit Detail -->
+      <section class="rounded-2xl bg-slate-50 dark:bg-[#172234] border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex flex-col gap-2.5" aria-live="polite">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/70">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Unit Terpilih</span>
+            <h2 id="dId" class="font-display font-bold text-2xl leading-tight">GR-04</h2>
+          </div>
+          <span id="dBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35">Kosong</span>
+        </div>
+
+        <div class="grid grid-cols-[92px_1fr] gap-y-1.5 gap-x-2 text-xs sm:text-sm">
+          <span class="text-slate-500 dark:text-slate-400">Zona</span>
+          <span id="dZone" class="font-semibold">Reguler</span>
+
+          <span class="text-slate-500 dark:text-slate-400">Lokasi</span>
+          <span id="dLoc" class="font-semibold">Lantai 1 · Meja Kiri</span>
+
+          <span class="text-slate-500 dark:text-slate-400">Tipe Unit</span>
+          <span id="dType" class="font-semibold">PC Gaming</span>
+
+          <span class="text-slate-500 dark:text-slate-400">Sisa waktu</span>
+          <span id="dSisa" class="font-display font-bold text-base tabular-nums text-emerald-500">-</span>
+        </div>
+
+        <p id="dNote" class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#101826] p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 leading-relaxed">
+          Ketuk unit di denah 3D untuk melihat detail, booking PC kosong, atau daftar antre pada PC yang sedang dipakai.
+        </p>
+
+        <!-- Queue Box -->
+        <div id="dQueueBox" hidden class="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/35 text-xs flex flex-col gap-1.5">
+          <div class="font-bold text-purple-600 dark:text-purple-300">Status Antrean PC Ini</div>
+          <p id="dQueueInfo" class="text-slate-700 dark:text-slate-200 m-0"></p>
+          <button id="dCancelQueue" type="button" class="self-start px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 border border-rose-500/30 font-semibold text-[11px] cursor-pointer">Batalkan Antrean</button>
+        </div>
+
+        <button id="dBookBtn" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-[#25d366] hover:brightness-105 text-[#05210f] font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+          Booking PC ini via WhatsApp
+        </button>
+      </section>
+
+      <!-- Full Queue Bar -->
+      <section id="queueBar" class="hidden flex-col gap-2 rounded-2xl bg-amber-500/10 border border-amber-500/35 p-3.5">
+        <p class="text-xs font-medium text-amber-800 dark:text-amber-200">
+          Semua PC sedang penuh. <span id="qInfo"></span>
+        </p>
+        <button id="qBtn" type="button" class="w-full px-3.5 py-2 rounded-xl bg-[#25d366] text-[#05210f] font-bold text-xs shadow-sm cursor-pointer">
+          Antre PC berikutnya
+        </button>
+      </section>
+
+      <!-- Legend -->
+      <section class="rounded-2xl bg-slate-50 dark:bg-[#172234] border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">Keterangan Status</h3>
+        <div class="grid gap-2 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-md bg-[#22c55e] flex-none"></span>
+            <span><strong class="text-emerald-600 dark:text-emerald-400">Kosong</strong> — bisa langsung dibooking</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-md bg-[#3b82f6] flex-none"></span>
+            <span><strong class="text-blue-600 dark:text-blue-400">Dipakai</strong> — bisa diantre (NPC berdiri di belakang PC)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-md bg-[#f59e0b] flex-none"></span>
+            <span><strong class="text-amber-600 dark:text-amber-400">Sisa ≤ 10 menit</strong> — segera selesai</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-md bg-[#a855f7] flex-none"></span>
+            <span><strong class="text-purple-600 dark:text-purple-400">Dibooking (Hold 10 mnt)</strong> — menunggu login pengantre</span>
+          </div>
+        </div>
+      </section>
+
+    </aside>
   </div>
 </div>
 
-<dialog id="dlg" aria-labelledby="dTitle">
-  <form class="dlg" id="dForm" method="dialog" novalidate>
-    <h3 id="dTitle">Booking PC</h3>
-    <p class="lead" id="dLead"></p>
-    <div class="field" id="fZone" hidden>
-      <label for="dZone">Zona yang diinginkan</label>
-      <select id="dZone"><option value="Bebas">Bebas (mana saja)</option><option value="Reguler">Reguler</option><option value="VIP">VIP</option></select>
+<!-- Booking / Queue Dialog -->
+<dialog id="dlg" class="rounded-2xl bg-white dark:bg-[#141e2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 p-0 w-[min(440px,calc(100vw-32px))] shadow-2xl">
+  <form id="dForm" method="dialog" novalidate class="p-5 grid gap-3.5">
+    <h3 id="dTitle" class="font-display font-bold text-xl m-0">Booking PC</h3>
+    <p id="dLead" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 m-0"></p>
+
+    <div id="fZone" hidden class="grid gap-1.5">
+      <label for="dZoneSel" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Zona yang diinginkan</label>
+      <select id="dZoneSel" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+        <option value="Bebas">Bebas (mana saja)</option>
+        <option value="Reguler">Reguler</option>
+        <option value="VIP">VIP</option>
+      </select>
     </div>
-    <div class="field">
-      <label for="dUser">Username member</label>
-      <input id="dUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: krisna3">
+
+    <div class="grid gap-1.5">
+      <label for="dUser" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Username member</label>
+      <input id="dUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: krisna3" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
     </div>
-    <div class="field" id="fEta">
-      <label for="dEta">Perkiraan sampai</label>
-      <select id="dEta"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option></select>
+
+    <div id="fEta" class="grid gap-1.5">
+      <label for="dEta" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Perkiraan sampai</label>
+      <select id="dEta" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+        <option value="5">5 menit</option>
+        <option value="10" selected>10 menit</option>
+        <option value="15">15 menit</option>
+      </select>
     </div>
-    <ul class="rules">
-      <li>Booking hanya untuk <b>member</b>.</li>
-      <li id="ruleTime">Wajib datang dalam <b>15 menit</b> setelah dikonfirmasi operator. Lewat dari itu, PC dilepas untuk pelanggan lain.</li>
-      <li>Booking berlaku setelah <b>dibalas operator</b> di WhatsApp.</li>
-      <li><strong>Jangan kirim password.</strong> Cukup username, login sendiri saat datang.</li>
+
+    <ul class="m-0 pl-5 pr-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 grid gap-1.5 list-disc">
+      <li>Booking & antre PC hanya untuk <b>member</b>.</li>
+      <li id="ruleTime">Setelah PC kosong, pengantre punya waktu <b>10 menit</b> untuk login. Lewat dari itu, PC dilepas otomatis.</li>
+      <li>Konfirmasi dikirim ke operator via WhatsApp dan NPC pengantre langsung tampil di belakang PC.</li>
+      <li><strong class="text-amber-500">Jangan kirim password.</strong> Cukup username, login sendiri saat datang.</li>
     </ul>
-    <p class="err" id="dErr" hidden></p>
-    <div class="actions">
-      <button class="btn btn-ghost" type="button" id="dCancel">Batal</button>
-      <a class="btn btn-wa" id="dWa" href="#" target="_blank" rel="noopener">Lanjut ke WhatsApp</a>
+
+    <p id="dErr" hidden class="text-xs font-medium text-rose-500 m-0"></p>
+
+    <div class="flex items-center justify-end gap-2 pt-1">
+      <button id="dCancel" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
+      <a id="dWa" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-[#25d366] text-[#05210f] font-bold text-xs shadow-sm">Lanjut ke WhatsApp</a>
     </div>
   </form>
 </dialog>
 
 <script>
 // ===== PENGATURAN (isi sesuai PANDUAN-PUBLIK.txt) =====
-const NAMA_WARNET = "WarnetGR";   // contoh: "Warnet Classy"
-const NOMOR_WA = "6289502407105";             // nomor WhatsApp booking, format 62xxxxxxxxxx (tanpa + dan tanpa 0 di depan). contoh: "6281234567890"
-const BATAS_DATANG = 15;         // menit, batas waktu pelanggan harus datang
-const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";         // contoh: "https://namawarnet-default-rtdb.asia-southeast1.firebasedatabase.app"
+const NAMA_WARNET = "Warnet GR RAJEG";
+const NOMOR_WA = "6289502407105";             // contoh: "6281234567890"
+const BATAS_DATANG = 15;         // menit
+const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";
 // =======================================================
 
-const $=id=>document.getElementById(id);
-const els={};
-let pcs=[], hb=0;
-document.title="Status PC "+NAMA_WARNET;
-$("title").textContent="Status PC "+NAMA_WARNET;
+const LONG_DESKS_F1 = [
+  { x: -8.4, z: -8.2, width: 1.55, depth: 6.4 },
+  { x: -8.4, z: -0.4, width: 1.95, depth: 6.2 },
+  { x: -8.4, z:  7.2, width: 1.95, depth: 6.2 }
+];
 
-function ensureTiles(list){
-  const key=list.map(p=>p.id+p.zone).join("|");
-  if(ensureTiles.key===key) return;
-  ensureTiles.key=key;
-  $("gReg").innerHTML=""; $("gVip").innerHTML="";
-  list.forEach(p=>{
-    const d=document.createElement("div");
-    d.innerHTML=`<div class="id${p.id.length>8?' long':''}"></div><div class="sisa"></div><div class="st"></div>`;
-    d.querySelector(".id").textContent=p.id;
-    (p.zone==="vip"?$("gVip"):$("gReg")).appendChild(d);
-    d.addEventListener("click",()=>{const cur=pcs.find(x=>x.id===p.id); if(cur&&!cur.busy) openBooking(cur);});
-    d.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")){const cur=pcs.find(x=>x.id===p.id); if(cur&&!cur.busy){e.preventDefault();openBooking(cur);}}});
-    els[p.id]=d;
+const PC_CATALOG = [
+  { id: "GR-05", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z: -2.2, rotY: Math.PI / 2, deskGroup: "f1_left" },
+  { id: "GR-04", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z:  1.1, rotY: Math.PI / 2, deskGroup: "f1_left" },
+  { id: "GR-03", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z:  4.4, rotY: Math.PI / 2, deskGroup: "f1_left" },
+
+  { id: "GR-02", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Atas", type: "PC Gaming", x: -8.4, z: -9.8, rotY: -Math.PI / 2, deskGroup: "f1_top" },
+  { id: "GR-01", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Atas", type: "PC Gaming", x: -8.4, z: -6.6, rotY: -Math.PI / 2, deskGroup: "f1_top" },
+
+  { id: "GR-10", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kiri)",  type: "PC Gaming", x: -8.4, z: -1.9, rotY: -Math.PI / 2, deskGroup: "f1_mid_l" },
+  { id: "GR-09", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kiri)",  type: "PC Gaming", x: -8.4, z:  1.1, rotY: -Math.PI / 2, deskGroup: "f1_mid_l" },
+  { id: "GR-15", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kanan)", type: "PC Gaming", x: -8.4, z: -1.9, rotY:  Math.PI / 2, deskGroup: "f1_mid_r" },
+  { id: "GR-14", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kanan)", type: "PC Gaming", x: -8.4, z:  1.1, rotY:  Math.PI / 2, deskGroup: "f1_mid_r" },
+
+  { id: "GR-08", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kiri)",  type: "PC Gaming", x: -8.4, z:  5.7, rotY: -Math.PI / 2, deskGroup: "f1_bot_l" },
+  { id: "GR-07", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kiri)",  type: "PC Gaming", x: -8.4, z:  8.7, rotY: -Math.PI / 2, deskGroup: "f1_bot_l" },
+  { id: "GR-13", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kanan)", type: "PC Gaming", x: -8.4, z:  5.7, rotY:  Math.PI / 2, deskGroup: "f1_bot_r" },
+  { id: "GR-12", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kanan)", type: "PC Gaming", x: -8.4, z:  8.7, rotY:  Math.PI / 2, deskGroup: "f1_bot_r" },
+
+  { id: "VIP-10", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z: -10.2, rotY: -Math.PI / 2 },
+  { id: "VIP-08", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -7.2, rotY: -Math.PI / 2 },
+  { id: "VIP-07", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -4.2, rotY: -Math.PI / 2 },
+  { id: "VIP-06", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -1.2, rotY: -Math.PI / 2 },
+
+  // Ruangan Kanan & Zona Bawah (DESKTOP-AO7J1DF di sebelah kanan VIP-05 & VIP-04; VIP-03 di sebelah kanan VIP-04)
+  { id: "VIP-05",          zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "PC VIP",      x: 16.6, z:  2.8, rotY: -Math.PI / 2 },
+  { id: "DESKTOP-AO7J1DF", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "Desktop VIP", x: 16.6, z:  6.0, rotY: -Math.PI / 2, isDesktop: true },
+  { id: "VIP-04",          zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "PC VIP",      x: 16.6, z:  9.2, rotY: -Math.PI / 2 },
+  { id: "VIP-02",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 11.4, z:  6.4, rotY: Math.PI / 2 },
+  { id: "VIP-01",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 11.4, z:  9.6, rotY: Math.PI / 2 },
+  { id: "VIP-03",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 16.6, z: 11.8, rotY: Math.PI }
+];
+
+const $ = id => document.getElementById(id);
+
+let pcStates = PC_CATALOG.map(meta => ({ ...meta, busy: false, sisa: null, _end: null, queueUser: null, holdEnd: null }));
+let selectedId = "GR-04";
+let hoveredId = null;
+let hb = 0;
+const HOLD_MINUTES = 10;
+const QUEUE_STORE_KEY = "warnetgr_pc_queues_v1";
+
+document.title = `Status PC ${NAMA_WARNET} · Denah 3D`;
+$("pageTitle").textContent = `Status PC ${NAMA_WARNET}`;
+document.querySelectorAll("#ruleTime b").forEach(b => b.textContent = HOLD_MINUTES + " menit");
+
+function loadSavedQueues() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(QUEUE_STORE_KEY) || "{}");
+    pcStates.forEach(p => {
+      if (raw[p.id] && raw[p.id].user) {
+        p.queueUser = String(raw[p.id].user);
+        p.holdEnd = typeof raw[p.id].holdEnd === "number" ? raw[p.id].holdEnd : null;
+      }
+    });
+  } catch (e) {}
+}
+
+function saveQueues() {
+  try {
+    const map = {};
+    pcStates.forEach(p => {
+      if (p.queueUser) map[p.id] = { user: p.queueUser, holdEnd: p.holdEnd || null };
+    });
+    localStorage.setItem(QUEUE_STORE_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function fmtSisa(ms) {
+  const m = Math.ceil(ms / 60000);
+  if (m <= 0) return "Habis";
+  const j = Math.floor(m / 60), r = m % 60;
+  return j > 0 ? `${j}j ${String(r).padStart(2, "0")}m` : `${m} mnt`;
+}
+
+function fmtHoldCountdown(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+// ============================================================================
+// THREE.JS 3D SCENE, FURNITURE & NPC ANIMATION
+// ============================================================================
+let scene, camera, renderer, controls, raycaster, mouse;
+const pcMeshes = {};
+const pickTargets = [];
+const npcs = [];
+const queueNpcs = {};
+let operatorNpc = null;
+
+const camAnim = {
+  active: false,
+  desiredPos: new THREE.Vector3(0, 29, 27),
+  desiredTarget: new THREE.Vector3(0, 0, 1),
+  pointerDownX: 0,
+  pointerDownY: 0
+};
+
+function setCameraPreset(preset) {
+  document.querySelectorAll(".cam-btn").forEach(btn => {
+    const active = btn.dataset.cam === preset;
+    btn.classList.toggle("bg-white", active);
+    btn.classList.toggle("dark:bg-slate-700", active);
+    btn.classList.toggle("text-slate-900", active);
+    btn.classList.toggle("dark:text-white", active);
+    btn.classList.toggle("shadow-sm", active);
   });
-}
-// Sisa waktu: data PC boleh berisi `sisa` (menit, dihitung dari saat data diterima) atau `end` (epoch ms waktu habis).
-function setEnd(p){
-  const key=p.sisa+"|"+p.end;
-  if(p._key===key) return;
-  p._key=key;
-  if(typeof p.end==="number") p._end=p.end;
-  else if(typeof p.sisa==="number") p._end=Date.now()+p.sisa*60000;
-  else p._end=null;
-}
-function fmtSisa(ms){
-  const m=Math.ceil(ms/60000);
-  if(m<=0) return "Habis";
-  const j=Math.floor(m/60), r=m%60;
-  return j>0?`${j}j ${String(r).padStart(2,"0")}m`:`${m} mnt`;
-}
-function updateSisa(){
-  pcs.forEach(p=>{
-    const d=els[p.id]; if(!d) return;
-    const el=d.querySelector(".sisa");
-    const ada=p.busy&&p._end;
-    const left=ada?p._end-Date.now():0;
-    el.textContent=ada?fmtSisa(left):"";
-    d.classList.toggle("low",ada&&left<=10*60000);
-    d.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai"+(ada?", sisa "+fmtSisa(left):""):"kosong"}`);
-  });
-}
-function render(prev){
-  ensureTiles(pcs);
-  pcs.forEach(setEnd);
-  pcs.forEach(p=>{
-    const d=els[p.id];
-    d.className="pc "+(p.busy?"busy":"free");
-    if(p.busy){ d.removeAttribute("tabindex"); d.removeAttribute("role"); } else { d.tabIndex=0; d.setAttribute("role","button"); }
-    d.querySelector(".st").textContent=p.busy?"Dipakai":"Kosong";
-    d.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai":"kosong"}`);
-    if(prev&&prev[p.id]!==undefined&&prev[p.id]!==p.busy){d.classList.add("flash");setTimeout(()=>d.classList.remove("flash"),500)}
-  });
-  const free=z=>pcs.filter(p=>!p.busy&&(!z||p.zone===z)).length;
-  const tot=z=>pcs.filter(p=>!z||p.zone===z).length;
-  $("sFree").innerHTML=`${free()} <small>dari ${tot()}</small>`;
-  $("sReg").innerHTML=`${free("reg")} <small>dari ${tot("reg")}</small>`;
-  $("sVip").innerHTML=`${free("vip")} <small>dari ${tot("vip")}</small>`;
-  $("cReg").textContent=`${free("reg")} kosong`;
-  $("cVip").textContent=`${free("vip")} kosong`;
-  updateSisa();
-}
-function apply(data){
-  if(!data) return;
-  if(typeof data.hb==="number") hb=data.hb;
-  if(Array.isArray(data.pcs)&&data.pcs.length){
-    const prev={}; pcs.forEach(p=>prev[p.id]=p.busy);
-    const old={}; pcs.forEach(p=>old[p.id]=p);
-    data.pcs.forEach(p=>{const o=old[p.id]; if(o&&o._key===(p.sisa+"|"+p.end)){p._key=o._key;p._end=o._end;}});
-    pcs=data.pcs; render(prev);
+
+  if (preset === "f1") {
+    camAnim.desiredTarget.set(-10.5, 0, 1.0);
+    camAnim.desiredPos.set(-10.5, 22, 18.5);
+  } else if (preset === "f2") {
+    camAnim.desiredTarget.set(10.5, 0, 1.0);
+    camAnim.desiredPos.set(10.5, 22, 18.5);
+  } else {
+    camAnim.desiredTarget.set(0, 0, 1.0);
+    camAnim.desiredPos.set(0, 29, 27);
   }
-  tick();
+  camAnim.active = true;
 }
 
-// ===== BOOKING VIA WHATSAPP =====
-const dlg=$("dlg"); let mode=null;
-document.querySelectorAll("#ruleTime b").forEach(b=>b.textContent=BATAS_DATANG+" menit");
-function soonest(){
-  const t=pcs.filter(p=>p.busy&&p._end).sort((a,b)=>a._end-b._end);
-  return t.length?t[0]:null;
-}
-function openBooking(p){
-  mode={type:"pc",pc:p};
-  $("dTitle").textContent="Booking "+p.id;
-  $("dLead").textContent=`PC ${p.id} (${p.zone==="vip"?"VIP":"Reguler"}) sedang kosong. Isi data di bawah, lalu kirim lewat WhatsApp.`;
-  $("fZone").hidden=true; $("fEta").hidden=false;
-  showDlg();
-}
-function openQueue(){
-  const s=soonest();
-  mode={type:"antre",soon:s};
-  $("dTitle").textContent="Antre PC berikutnya";
-  $("dLead").textContent=s?`Semua PC penuh. Perkiraan paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end-Date.now())} lagi.`:"Semua PC penuh. Operator akan mengabari saat ada PC kosong.";
-  $("fZone").hidden=false; $("fEta").hidden=true;
-  showDlg();
-}
-function showDlg(){
-  $("dErr").hidden=true;
-  try{ $("dUser").value=localStorage.getItem("gr_user")||$("dUser").value; }catch(e){}
-  updateLink();
-  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
-  setTimeout(()=>$("dUser").focus(),50);
-}
-function message(){
-  const u=$("dUser").value.trim();
-  if(mode.type==="pc"){
-    return `Halo ${NAMA_WARNET}, saya mau booking PC ${mode.pc.id}.\nUsername member: ${u}\nPerkiraan sampai: ${$("dEta").value} menit lagi.\nSaya paham PC akan dilepas jika saya belum datang dalam ${BATAS_DATANG} menit setelah dikonfirmasi.`;
+function makeTileTexture(c1, c2, gridLines = true) {
+  const cvs = document.createElement("canvas");
+  cvs.width = 256; cvs.height = 256;
+  const ctx = cvs.getContext("2d");
+  ctx.fillStyle = c1;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = c2;
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(128, 128, 128, 128);
+  if (gridLines) {
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(0, 0, 128, 128);
+    ctx.strokeRect(128, 0, 128, 128);
+    ctx.strokeRect(0, 128, 128, 128);
+    ctx.strokeRect(128, 128, 128, 128);
   }
-  const s=mode.soon;
-  return `Halo ${NAMA_WARNET}, semua PC sedang penuh. Saya mau antre PC berikutnya.\nUsername member: ${u}\nZona: ${$("dZone").value}\n${s?`(Di halaman status, paling cepat kosong: ${s.id} sekitar ${fmtSisa(s._end-Date.now())} lagi.)\n`:""}Mohon dikabari jika PC sudah kosong.`;
-}
-function updateLink(){
-  const a=$("dWa"), u=$("dUser").value.trim(), num=NOMOR_WA.replace(/\D/g,"");
-  if(!num||!u){ a.classList.add("dim"); a.href="#"; return; }
-  a.classList.remove("dim");
-  a.href=`https://wa.me/${num}?text=${encodeURIComponent(message())}`;
-}
-["dUser","dEta","dZone"].forEach(id=>$(id).addEventListener("input",()=>{$("dErr").hidden=true;updateLink();}));
-["dEta","dZone"].forEach(id=>$(id).addEventListener("change",updateLink));
-$("dWa").addEventListener("click",e=>{
-  const num=NOMOR_WA.replace(/\D/g,""), u=$("dUser").value.trim();
-  if(!num){ e.preventDefault(); $("dErr").textContent="Nomor WhatsApp warnet belum diatur. Silakan hubungi operator langsung."; $("dErr").hidden=false; return; }
-  if(!u){ e.preventDefault(); $("dErr").textContent="Isi username member dulu. Booking hanya untuk member."; $("dErr").hidden=false; $("dUser").focus(); return; }
-  try{ localStorage.setItem("gr_user",u); }catch(err){}
-  updateLink();
-  setTimeout(()=>dlg.close&&dlg.close(),300);
-});
-$("dCancel").addEventListener("click",()=>dlg.close?dlg.close():dlg.removeAttribute("open"));
-dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
-$("qBtn").addEventListener("click",openQueue);
-function updateQueue(){
-  const full=pcs.length>0&&pcs.every(p=>p.busy);
-  $("queue").classList.toggle("show",full);
-  const s=soonest();
-  $("qInfo").textContent=full&&s?`Paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end-Date.now())} lagi.`:"";
+  const tex = new THREE.CanvasTexture(cvs);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(9, 13);
+  return tex;
 }
 
-// Firebase mengirim perubahan secara langsung (streaming), tanpa perlu refresh.
-function connect(){
-  if(!FIREBASE_URL){ $("upd").textContent="FIREBASE_URL belum diisi"; return; }
-  const es=new EventSource(FIREBASE_URL.replace(/\/$/,"")+"/status.json");
-  const onData=e=>{
-    try{
-      const m=JSON.parse(e.data);
-      if(m.path==="/") apply(m.data);
-      else if(m.path==="/hb") { hb=m.data; tick(); }
-      else apply(Object.assign({pcs},{[m.path.slice(1)]:m.data}));
-    }catch(err){}
+function makeSignTexture(text, bg = "#1e293b", fg = "#f8fafc", border = "#475569") {
+  const cvs = document.createElement("canvas");
+  cvs.width = 512; cvs.height = 128;
+  const ctx = cvs.getContext("2d");
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(8, 8, 496, 112, 24);
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+
+  ctx.fillStyle = fg;
+  ctx.font = "bold 46px 'Chakra Petch', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 256, 66);
+
+  const tex = new THREE.CanvasTexture(cvs);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createFloorLabel(text, x, y, z, w = 4.6, h = 1.15, bg = "#1e293b", fg = "#f8fafc") {
+  const mat = new THREE.MeshBasicMaterial({
+    map: makeSignTexture(text, bg, fg, "rgba(255,255,255,0.28)"),
+    transparent: true
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  scene.add(mesh);
+}
+
+function addWall(x, y, z, w, h, d, color = 0x475569) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.65 })
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+function addPlant(x, z) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.24, 0.45, 12),
+    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 })
+  );
+  pot.position.y = 0.225;
+  pot.castShadow = true;
+  g.add(pot);
+
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
+  const l1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), leafMat);
+  l1.position.y = 0.72;
+  l1.castShadow = true;
+  g.add(l1);
+
+  const l2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), leafMat);
+  l2.position.set(0.18, 1.0, -0.1);
+  l2.castShadow = true;
+  g.add(l2);
+
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+
+function addStairs(x, z, w, d, steps = 9, label = "TANGGA") {
+  const g = new THREE.Group();
+  const stepD = d / steps;
+  for (let i = 0; i < steps; i++) {
+    const h = 0.22 + i * 0.22;
+    const step = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, stepD * 0.94),
+      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x9a6434 : 0x855327, roughness: 0.75 })
+    );
+    step.position.set(0, h / 2, -d / 2 + stepD * (i + 0.5));
+    step.castShadow = true;
+    step.receiveShadow = true;
+    g.add(step);
+  }
+  g.position.set(x, 0, z);
+  scene.add(g);
+  createFloorLabel(label, x, 2.15, z, w * 0.85, 0.95, "#451a03", "#fde68a");
+}
+
+function buildArchitecture() {
+  // Lantai 1 · Reguler (X: -19 s.d. -2)
+  const f1Floor = new THREE.Mesh(
+    new THREE.BoxGeometry(17, 0.4, 27),
+    new THREE.MeshStandardMaterial({ map: makeTileTexture("#dfd9ce", "#d3ccc0"), roughness: 0.8 })
+  );
+  f1Floor.position.set(-10.5, -0.2, 0.5);
+  f1Floor.receiveShadow = true;
+  scene.add(f1Floor);
+
+  addWall(-10.5, 0.8, -13.0, 17.4, 1.6, 0.4, 0x334155);
+  addWall(-19.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
+  addWall( -2.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
+  addWall(-15.5, 0.8,  14.0,  7.4, 1.6, 0.4, 0x334155);
+  addWall( -5.0, 0.8,  14.0,  6.4, 1.6, 0.4, 0x334155);
+
+  createFloorLabel("PINTU MASUK", -10.0, 0.03, 13.4, 3.6, 0.9, "#fef08a", "#422006");
+  createFloorLabel("LANTAI 1 · REGULER", -10.5, 0.03, -12.1, 5.4, 0.9, "#0f172a", "#86efac");
+
+  // Toilet & Tangga Lantai 1
+  addWall(-15.5, 0.8, -9.2, 6.8, 1.6, 0.3, 0x64748b);
+  addWall(-12.1, 0.8, -11.1, 0.3, 1.6, 4.0, 0x64748b);
+  createFloorLabel("TOILET", -15.5, 0.03, -11.1, 3.2, 0.85, "#e0f2fe", "#0369a1");
+  addStairs(-15.5, -6.5, 6.2, 3.6, 7, "TANGGA KE VIP");
+
+  // Meja Operator di area bawah (bebas tabrakan dengan PC)
+  const opDesk = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 1.05, 1.3),
+    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 })
+  );
+  opDesk.position.set(-6.8, 0.525, 11.4);
+  opDesk.castShadow = true;
+  opDesk.receiveShadow = true;
+  scene.add(opDesk);
+
+  const opMon = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 0.65, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a })
+  );
+  opMon.position.set(-6.8, 1.42, 11.35);
+  scene.add(opMon);
+  createFloorLabel("OPERATOR", -6.8, 0.03, 10.1, 3.2, 0.75, "#451a03", "#fef3c7");
+  createFloorLabel("AREA ANTRE", -11.8, 0.03, 8.8, 3.1, 0.75, "#1e293b", "#cbd5e1");
+
+  addPlant(-3.0, -11.8);
+  addPlant(-3.0, 12.8);
+
+  // Lantai 2 · VIP (X: +2 s.d. +19)
+  const f2Floor = new THREE.Mesh(
+    new THREE.BoxGeometry(17, 0.4, 27),
+    new THREE.MeshStandardMaterial({ map: makeTileTexture("#cbd5e1", "#bcc7d6"), roughness: 0.75 })
+  );
+  f2Floor.position.set(10.5, -0.2, 0.5);
+  f2Floor.receiveShadow = true;
+  scene.add(f2Floor);
+
+  addWall(10.5, 0.8, -13.0, 17.4, 1.6, 0.4, 0x334155);
+  addWall( 2.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
+  addWall(19.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
+  addWall(10.5, 0.8,  14.0, 17.4, 1.6, 0.4, 0x334155);
+
+  createFloorLabel("LANTAI 2 · VIP", 10.5, 0.03, -12.1, 4.8, 0.9, "#0f172a", "#93c5fd");
+  addStairs(5.4, -7.2, 5.2, 8.2, 10, "TANGGA");
+
+  // Lounge VIP
+  const sofa1 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 1.1), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.8 }));
+  sofa1.position.set(5.4, 0.35, 4.2);
+  sofa1.castShadow = true;
+  scene.add(sofa1);
+
+  const tableLounge = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 1.4), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 }));
+  tableLounge.position.set(5.4, 0.225, 6.2);
+  tableLounge.castShadow = true;
+  scene.add(tableLounge);
+  createFloorLabel("LOUNGE VIP", 5.4, 0.03, 8.4, 3.2, 0.75, "#312e81", "#e0e7ff");
+
+  // Karpet & Partisi Ruangan Kiri VIP
+  const carpetLeft = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 11.8),
+    new THREE.MeshStandardMaterial({ color: 0x134e4a, roughness: 0.9 })
+  );
+  carpetLeft.rotation.x = -Math.PI / 2;
+  carpetLeft.position.set(15.1, 0.02, -5.8);
+  scene.add(carpetLeft);
+  addWall(11.4, 0.8, -7.2, 0.28, 1.6, 9.0, 0x475569);
+  addWall(15.1, 0.8,  0.3, 7.6,  1.6, 0.28, 0x475569);
+  createFloorLabel("RUANGAN KIRI", 13.3, 0.04, -11.0, 3.3, 0.72, "#042f2e", "#5eead4");
+
+  // Karpet & Partisi Ruangan Kanan VIP
+  const carpetRight = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.6, 12.2),
+    new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.9 })
+  );
+  carpetRight.rotation.x = -Math.PI / 2;
+  carpetRight.position.set(14.5, 0.02, 7.2);
+  scene.add(carpetRight);
+  addWall(10.1, 0.8, 7.2, 0.28, 1.6, 12.2, 0x475569);
+  createFloorLabel("RUANGAN KANAN", 13.4, 0.04, 1.6, 3.6, 0.72, "#1e1b4b", "#c7d2fe");
+
+  addPlant(9.0, -11.6);
+  addPlant(9.0, 12.6);
+}
+
+function buildLongDesksF1() {
+  const topMat = new THREE.MeshStandardMaterial({ color: 0xb47b44, roughness: 0.55 });
+  const dividerMat = new THREE.MeshStandardMaterial({ color: 0x784b22, roughness: 0.7 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+
+  LONG_DESKS_F1.forEach(d => {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.BoxGeometry(d.width, 0.14, d.depth), topMat);
+    top.position.y = 0.82;
+    top.castShadow = true;
+    top.receiveShadow = true;
+    g.add(top);
+
+    const divider = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, d.depth - 0.15), dividerMat);
+    divider.position.y = 1.04;
+    divider.castShadow = true;
+    g.add(divider);
+
+    const lx = d.width / 2 - 0.12;
+    const lz = d.depth / 2 - 0.18;
+    [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([px, pz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.82, 0.11), legMat);
+      leg.position.set(px, 0.41, pz);
+      leg.castShadow = true;
+      g.add(leg);
+    });
+
+    g.position.set(d.x, 0, d.z);
+    scene.add(g);
+  });
+}
+
+function buildAllPCStations() {
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x9a6434, roughness: 0.6 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+  const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
+
+  PC_CATALOG.forEach(meta => {
+    const group = new THREE.Group();
+    group.position.set(meta.x, 0, meta.z);
+    group.rotation.y = meta.rotY;
+
+    const isShared = Boolean(meta.deskGroup && meta.deskGroup !== "f1_left");
+    const isPaired4 = Boolean(meta.deskGroup && (meta.deskGroup.startsWith("f1_mid") || meta.deskGroup.startsWith("f1_bot")));
+
+    if (!isShared) {
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.35), deskMat);
+      top.position.y = 0.82;
+      top.castShadow = true;
+      top.receiveShadow = true;
+      group.add(top);
+
+      [[-0.92, -0.55], [0.92, -0.55], [-0.92, 0.55], [0.92, 0.55]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.82, 0.1), legMat);
+        leg.position.set(lx, 0.41, lz);
+        leg.castShadow = true;
+        group.add(leg);
+      });
+    }
+
+    const mountZ = isPaired4 ? 0.24 : (isShared ? 0.12 : -0.25);
+    const kbZ    = isPaired4 ? 0.64 : (isShared ? 0.48 : 0.22);
+    const chairZ = isPaired4 ? 1.50 : (isShared ? 1.28 : 1.08);
+
+    // Monitor + Stand
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.14), frameMat);
+    stand.position.set(0, 1.0, mountZ - 0.04);
+    group.add(stand);
+
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.66, 0.08), frameMat);
+    bezel.position.set(0, 1.38, mountZ);
+    bezel.castShadow = true;
+    group.add(bezel);
+
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      emissive: 0x22c55e,
+      emissiveIntensity: 0.72,
+      roughness: 0.25
+    });
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.56), screenMat);
+    screen.position.set(0, 1.38, mountZ + 0.045);
+    group.add(screen);
+
+    // Keyboard & CPU
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.22), frameMat);
+    kb.position.set(-0.08, 0.91, kbZ);
+    group.add(kb);
+
+    if (meta.isDesktop || !isShared) {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.54, 0.52), frameMat);
+      tower.position.set(0.76, 1.16, mountZ + 0.06);
+      tower.castShadow = true;
+      group.add(tower);
+    }
+
+    // Gaming Chair
+    const chairGroup = new THREE.Group();
+    chairGroup.position.set(0, 0, chairZ);
+
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.12, 0.62), chairMat);
+    seat.position.y = 0.48;
+    seat.castShadow = true;
+    chairGroup.add(seat);
+
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.78, 0.12), chairMat);
+    back.position.set(0, 0.9, 0.26);
+    back.castShadow = true;
+    chairGroup.add(back);
+
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8), legMat);
+    stem.position.y = 0.24;
+    chairGroup.add(stem);
+    group.add(chairGroup);
+
+    // Selection Ring
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.0 });
+    const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28), ringMat);
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.set(0, 0.03, chairZ);
+    group.add(ringMesh);
+
+    // Invisible Hitbox for Easy Click/Tap
+    const hitBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.45, 2.2, 1.95),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBox.position.set(0, 1.1, (mountZ + chairZ) / 2);
+    hitBox.userData.pcId = meta.id;
+    group.add(hitBox);
+    pickTargets.push(hitBox);
+
+    // Floating Status Sprite
+    const badgeCvs = document.createElement("canvas");
+    badgeCvs.width = 256;
+    badgeCvs.height = 112;
+    const badgeCtx = badgeCvs.getContext("2d");
+    const badgeTex = new THREE.CanvasTexture(badgeCvs);
+    const badgeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, depthTest: false }));
+    badgeSprite.scale.set(1.62, 0.72, 1);
+    badgeSprite.position.set(0, 2.38, isPaired4 ? 0.92 : 0.35);
+    group.add(badgeSprite);
+
+    scene.add(group);
+    pcMeshes[meta.id] = {
+      group,
+      screenMat,
+      badgeSprite,
+      badgeTex,
+      badgeCtx,
+      ringMesh,
+      chairZ,
+      lastKey: ""
+    };
+  });
+}
+
+// ============================================================================
+// CHARACTER / NPC SYSTEM (OPERATOR, PLAYERS & QUEUEING NPCS)
+// ============================================================================
+const SHIRT_COLORS = [0x3b82f6, 0xef4444, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xf97316];
+
+function createCharacterRig(shirtColor) {
+  const group = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.26), shirtMat);
+  torso.position.y = 0.86;
+  torso.castShadow = true;
+  group.add(torso);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), skinMat);
+  head.position.y = 1.34;
+  head.castShadow = true;
+  group.add(head);
+
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.38), hairMat);
+  hair.position.y = 1.48;
+  group.add(hair);
+
+  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), shirtMat);
+  leftArm.position.set(-0.31, 0.88, 0);
+  group.add(leftArm);
+
+  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), shirtMat);
+  rightArm.position.set(0.31, 0.88, 0);
+  group.add(rightArm);
+
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.16), pantsMat);
+  leftLeg.position.set(-0.13, 0.28, 0);
+  group.add(leftLeg);
+
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.16), pantsMat);
+  rightLeg.position.set(0.13, 0.28, 0);
+  group.add(rightLeg);
+
+  return { group, torso, head, leftArm, rightArm, leftLeg, rightLeg };
+}
+
+function setPoseSitting(rig, t = 0) {
+  rig.torso.position.y = 0.76;
+  rig.head.position.y = 1.24;
+  rig.leftLeg.rotation.x = -Math.PI / 2.2;
+  rig.rightLeg.rotation.x = -Math.PI / 2.2;
+  rig.leftLeg.position.set(-0.13, 0.46, -0.2);
+  rig.rightLeg.position.set(0.13, 0.46, -0.2);
+  rig.leftArm.rotation.x = -Math.PI / 3 + Math.sin(t * 7) * 0.08;
+  rig.rightArm.rotation.x = -Math.PI / 3 + Math.cos(t * 7) * 0.08;
+  rig.leftArm.position.set(-0.3, 0.82, -0.14);
+  rig.rightArm.position.set(0.3, 0.82, -0.14);
+}
+
+function setPoseStanding(rig, t = 0) {
+  rig.torso.position.y = 0.86 + Math.sin(t * 2.5) * 0.02;
+  rig.head.position.y = 1.34 + Math.sin(t * 2.5) * 0.02;
+  rig.leftLeg.rotation.x = 0;
+  rig.rightLeg.rotation.x = 0;
+  rig.leftLeg.position.set(-0.13, 0.28, 0);
+  rig.rightLeg.position.set(0.13, 0.28, 0);
+  rig.leftArm.rotation.x = 0;
+  rig.rightArm.rotation.x = 0;
+  rig.leftArm.position.set(-0.31, 0.88, 0);
+  rig.rightArm.position.set(0.31, 0.88, 0);
+}
+
+function setPoseWalking(rig, t = 0) {
+  const swing = Math.sin(t * 10) * 0.55;
+  rig.torso.position.y = 0.86 + Math.abs(Math.sin(t * 10)) * 0.04;
+  rig.head.position.y = 1.34 + Math.abs(Math.sin(t * 10)) * 0.04;
+  rig.leftLeg.rotation.x = swing;
+  rig.rightLeg.rotation.x = -swing;
+  rig.leftLeg.position.set(-0.13, 0.28, 0);
+  rig.rightLeg.position.set(0.13, 0.28, 0);
+  rig.leftArm.rotation.x = -swing * 0.8;
+  rig.rightArm.rotation.x = swing * 0.8;
+  rig.leftArm.position.set(-0.31, 0.88, 0);
+  rig.rightArm.position.set(0.31, 0.88, 0);
+}
+
+function getSeatWorldPos(meta, extraBack = 0) {
+  const entry = pcMeshes[meta.id];
+  const baseZ = entry ? entry.chairZ : 1.15;
+  const local = new THREE.Vector3(0, 0, baseZ + extraBack);
+  local.applyAxisAngle(new THREE.Vector3(0, 1, 0), meta.rotY);
+  return new THREE.Vector3(meta.x + local.x, 0, meta.z + local.z);
+}
+
+function buildOperatorNPC() {
+  const rig = createCharacterRig(0x0f172a);
+  rig.group.position.set(-6.8, 0, 12.25);
+  rig.group.rotation.y = Math.PI;
+  scene.add(rig.group);
+  operatorNpc = rig;
+}
+
+function spawnCustomerForPC(meta, instant = false) {
+  removeCustomerForPC(meta.id, false);
+  const color = SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)];
+  const rig = createCharacterRig(color);
+  const seatPos = getSeatWorldPos(meta, 0.04);
+  const faceRot = meta.rotY + Math.PI;
+
+  const entryPos = meta.floor === 2
+    ? new THREE.Vector3(5.4, 0, -2.5)
+    : new THREE.Vector3(-10.0, 0, 13.0);
+
+  if (instant) {
+    rig.group.position.copy(seatPos);
+    rig.group.rotation.y = faceRot;
+    setPoseSitting(rig, 0);
+    scene.add(rig.group);
+    npcs.push({ pcId: meta.id, rig, state: "sitting", seatPos, faceRot, targetPos: seatPos, phase: Math.random() * 6 });
+  } else {
+    rig.group.position.copy(entryPos);
+    scene.add(rig.group);
+    npcs.push({ pcId: meta.id, rig, state: "walking_in", seatPos, faceRot, targetPos: seatPos, phase: Math.random() * 6 });
+  }
+}
+
+function removeCustomerForPC(pcId, animateExit = true) {
+  const idx = npcs.findIndex(n => n.pcId === pcId && n.state !== "walking_out");
+  if (idx === -1) return;
+  const item = npcs[idx];
+  if (!animateExit) {
+    scene.remove(item.rig.group);
+    npcs.splice(idx, 1);
+  } else {
+    const meta = PC_CATALOG.find(m => m.id === pcId);
+    item.state = "walking_out";
+    item.targetPos = (meta && meta.floor === 2)
+      ? new THREE.Vector3(5.4, 0, -2.5)
+      : new THREE.Vector3(-10.0, 0, 13.0);
+  }
+}
+
+function makeNameTagSprite(username) {
+  const cvs = document.createElement("canvas");
+  cvs.width = 320;
+  cvs.height = 84;
+  const ctx = cvs.getContext("2d");
+
+  ctx.fillStyle = "rgba(88, 28, 135, 0.94)";
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 300, 64, 18);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#e9d5ff";
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 18px 'Chakra Petch', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("ANTRE", 160, 32);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 24px 'Inter', sans-serif";
+  ctx.fillText(username.slice(0, 16), 160, 58);
+
+  const tex = new THREE.CanvasTexture(cvs);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  sprite.scale.set(1.9, 0.52, 1);
+  sprite.position.set(0, 2.08, 0);
+  return sprite;
+}
+
+function spawnQueueNPC(meta, username, instant = false) {
+  removeQueueNPC(meta.id);
+  const rig = createCharacterRig(0x9333ea);
+  const tag = makeNameTagSprite(username);
+  rig.group.add(tag);
+
+  const waitPos = getSeatWorldPos(meta, 0.95);
+  const faceRot = meta.rotY + Math.PI;
+  const entryPos = meta.floor === 2
+    ? new THREE.Vector3(5.4, 0, -2.5)
+    : new THREE.Vector3(-10.0, 0, 13.0);
+
+  if (instant) {
+    rig.group.position.copy(waitPos);
+    rig.group.rotation.y = faceRot;
+    setPoseStanding(rig, 0);
+  } else {
+    rig.group.position.copy(entryPos);
+  }
+
+  scene.add(rig.group);
+  queueNpcs[meta.id] = {
+    rig,
+    waitPos,
+    faceRot,
+    state: instant ? "waiting" : "walking_to_queue",
+    phase: Math.random() * 6
   };
-  es.addEventListener("put",onData);
-  es.addEventListener("patch",onData);
-  es.addEventListener("cancel",()=>{es.close();setTimeout(connect,5000)});
 }
-function tick(){
-  updateQueue();
-  $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
-  updateSisa();
-  if(!hb){ return; }
-  const s=Math.max(0,Math.round((Date.now()-hb)/1000));
-  $("upd").textContent=s<40?"Live":`Diperbarui ${s>=60?Math.floor(s/60)+" menit":s+" detik"} lalu`;
-  $("upd").classList.toggle("live",s<120);
-  document.body.classList.toggle("is-stale",s>=120);
+
+function removeQueueNPC(pcId) {
+  const item = queueNpcs[pcId];
+  if (!item) return;
+  scene.remove(item.rig.group);
+  delete queueNpcs[pcId];
 }
-$("upd").textContent="Menghubungkan...";
-connect();
-setInterval(tick,1000);
+
+function updateNPCs(dt, elapsed) {
+  if (operatorNpc) setPoseStanding(operatorNpc, elapsed);
+
+  for (let i = npcs.length - 1; i >= 0; i--) {
+    const n = npcs[i];
+    if (n.state === "sitting") {
+      setPoseSitting(n.rig, elapsed + n.phase);
+    } else {
+      const dir = new THREE.Vector3().subVectors(n.targetPos, n.rig.group.position);
+      dir.y = 0;
+      const dist = dir.length();
+      if (dist < 0.14) {
+        if (n.state === "walking_in") {
+          n.rig.group.position.copy(n.seatPos);
+          n.rig.group.rotation.y = n.faceRot;
+          n.state = "sitting";
+          setPoseSitting(n.rig, elapsed);
+        } else {
+          scene.remove(n.rig.group);
+          npcs.splice(i, 1);
+        }
+      } else {
+        dir.normalize();
+        n.rig.group.position.addScaledVector(dir, Math.min(dist, 4.4 * dt));
+        n.rig.group.rotation.y = Math.atan2(dir.x, dir.z);
+        setPoseWalking(n.rig, elapsed + n.phase);
+      }
+    }
+  }
+
+  Object.values(queueNpcs).forEach(q => {
+    if (q.state === "waiting") {
+      setPoseStanding(q.rig, elapsed + q.phase);
+    } else {
+      const dir = new THREE.Vector3().subVectors(q.waitPos, q.rig.group.position);
+      dir.y = 0;
+      const dist = dir.length();
+      if (dist < 0.14) {
+        q.rig.group.position.copy(q.waitPos);
+        q.rig.group.rotation.y = q.faceRot;
+        q.state = "waiting";
+        setPoseStanding(q.rig, elapsed);
+      } else {
+        dir.normalize();
+        q.rig.group.position.addScaledVector(dir, Math.min(dist, 4.2 * dt));
+        q.rig.group.rotation.y = Math.atan2(dir.x, dir.z);
+        setPoseWalking(q.rig, elapsed + q.phase);
+      }
+    }
+  });
+}
+
+function drawBadge(entry, id, statusText, mode, queueUser = null) {
+  const key = `${id}|${statusText}|${mode}|${queueUser || ""}`;
+  if (entry.lastKey === key) return;
+  entry.lastKey = key;
+
+  const ctx = entry.badgeCtx;
+  ctx.clearRect(0, 0, 256, 112);
+
+  let bg = "#22c55e", border = "#86efac", ink = "#04210e", subInk = "#064e3b";
+  if (mode === "busy") {
+    bg = "#1e3a5f"; border = "#60a5fa"; ink = "#f8fafc"; subInk = "#93c5fd";
+  } else if (mode === "low") {
+    bg = "#f59e0b"; border = "#fde68a"; ink = "#1f1200"; subInk = "#451a03";
+  } else if (mode === "hold") {
+    bg = "#6b21a8"; border = "#d8b4fe"; ink = "#faf5ff"; subInk = "#f3e8ff";
+  }
+
+  const r = 20;
+  ctx.beginPath();
+  ctx.moveTo(8 + r, 8);
+  ctx.lineTo(248 - r, 8);
+  ctx.quadraticCurveTo(248, 8, 248, 8 + r);
+  ctx.lineTo(248, 104 - r);
+  ctx.quadraticCurveTo(248, 104, 248 - r, 104);
+  ctx.lineTo(8 + r, 104);
+  ctx.quadraticCurveTo(8, 104, 8, 104 - r);
+  ctx.lineTo(8, 8 + r);
+  ctx.quadraticCurveTo(8, 8, 8 + r, 8);
+  ctx.closePath();
+
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+
+  const shortId = id.replace("DESKTOP-", "PC-");
+  ctx.fillStyle = ink;
+  ctx.font = "bold 34px 'Chakra Petch', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(shortId, 128, queueUser ? 34 : 42);
+
+  ctx.fillStyle = subInk;
+  ctx.font = "bold 25px 'Chakra Petch', sans-serif";
+  ctx.fillText(statusText, 128, queueUser ? 66 : 80);
+
+  if (queueUser) {
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 20px 'Inter', sans-serif";
+    ctx.fillText(`Antre: ${queueUser.slice(0, 14)}`, 128, 92);
+  }
+
+  entry.badgeTex.needsUpdate = true;
+}
+
+function initThree() {
+  const container = $("canvasContainer");
+  const canvas = $("sceneCanvas");
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b111b);
+  scene.fog = new THREE.FogExp2(0x0b111b, 0.01);
+
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || (window.innerHeight - 60);
+  camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 160);
+  camera.position.copy(camAnim.desiredPos);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.screenSpacePanning = true;
+  controls.minDistance = 8;
+  controls.maxDistance = 58;
+  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.target.copy(camAnim.desiredTarget);
+  controls.addEventListener("start", () => {
+    camAnim.active = false;
+  });
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.8);
+  hemi.position.set(0, 30, 0);
+  scene.add(hemi);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  dirLight.position.set(16, 34, 22);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 2048;
+  dirLight.shadow.mapSize.height = 2048;
+  dirLight.shadow.camera.near = 5;
+  dirLight.shadow.camera.far = 85;
+  const d = 26;
+  dirLight.shadow.camera.left = -d;
+  dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d;
+  dirLight.shadow.camera.bottom = -d;
+  dirLight.shadow.bias = -0.0005;
+  scene.add(dirLight);
+
+  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.35);
+  rimLight.position.set(-22, 18, -20);
+  scene.add(rimLight);
+
+  buildArchitecture();
+  buildLongDesksF1();
+  buildAllPCStations();
+  buildOperatorNPC();
+  setupRaycasting(canvas);
+
+  window.addEventListener("resize", () => {
+    const nw = container.clientWidth;
+    const nh = container.clientHeight;
+    if (nw > 0 && nh > 0) {
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    }
+  });
+}
+
+function setupRaycasting(canvas) {
+  canvas.addEventListener("pointerdown", e => {
+    camAnim.pointerDownX = e.clientX;
+    camAnim.pointerDownY = e.clientY;
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(pickTargets, false);
+    const tip = $("hoverTip");
+
+    if (hits.length > 0) {
+      const id = hits[0].object.userData.pcId;
+      hoveredId = id;
+      canvas.style.cursor = "pointer";
+      const p = pcStates.find(x => x.id === id);
+      if (p && tip) {
+        const left = (p.busy && p._end)
+          ? fmtSisa(p._end - Date.now())
+          : (p.queueUser && p.holdEnd ? `Hold ${fmtHoldCountdown(p.holdEnd - Date.now())}` : "Kosong");
+        const qTxt = p.queueUser ? ` · Antre: ${p.queueUser}` : "";
+        tip.textContent = `${p.id} · ${left}${qTxt}`;
+        tip.style.left = `${e.clientX - rect.left + 14}px`;
+        tip.style.top = `${e.clientY - rect.top - 12}px`;
+        tip.style.opacity = "1";
+      }
+    } else {
+      hoveredId = null;
+      canvas.style.cursor = "grab";
+      if (tip) tip.style.opacity = "0";
+    }
+  });
+
+  canvas.addEventListener("pointerup", e => {
+    const moved = Math.hypot(e.clientX - camAnim.pointerDownX, e.clientY - camAnim.pointerDownY);
+    if (moved < 6) {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(pickTargets, false);
+      if (hits.length > 0) {
+        selectedId = hits[0].object.userData.pcId;
+        syncVisuals();
+        updateDetailPanel();
+        const cur = pcStates.find(x => x.id === selectedId);
+        if (cur && !cur.queueUser) openBooking(cur);
+      }
+    }
+  });
+}
+
+function showOperatorSpeech(text) {
+  const bubble = $("opSpeech");
+  if (!bubble) return;
+  bubble.textContent = text;
+  bubble.style.opacity = "1";
+  clearTimeout(showOperatorSpeech.timer);
+  showOperatorSpeech.timer = setTimeout(() => { bubble.style.opacity = "0"; }, 4200);
+}
+
+function syncVisuals() {
+  const now = Date.now();
+  pcStates.forEach(p => {
+    if (!p.busy && p.queueUser && !p.holdEnd) {
+      p.holdEnd = now + HOLD_MINUTES * 60000;
+      saveQueues();
+    }
+    if (!p.busy && p.queueUser && p.holdEnd && now >= p.holdEnd) {
+      p.queueUser = null;
+      p.holdEnd = null;
+      removeQueueNPC(p.id);
+      saveQueues();
+    }
+    if (p.queueUser) {
+      if (!queueNpcs[p.id]) spawnQueueNPC(p, p.queueUser, true);
+    } else if (queueNpcs[p.id]) {
+      removeQueueNPC(p.id);
+    }
+
+    const entry = pcMeshes[p.id];
+    if (!entry) return;
+    const left = (p.busy && p._end) ? (p._end - now) : 0;
+    const isLow = p.busy && p._end && left > 0 && left <= 10 * 60000;
+    const isHold = !p.busy && Boolean(p.queueUser && p.holdEnd);
+
+    let mode = "free", label = "KOSONG", hex = 0x22c55e;
+    if (p.busy) {
+      if (isLow) {
+        mode = "low";
+        label = fmtSisa(left);
+        hex = 0xf59e0b;
+      } else {
+        mode = "busy";
+        label = p._end ? fmtSisa(left) : "DIPAKAI";
+        hex = 0x3b82f6;
+      }
+    } else if (isHold) {
+      mode = "hold";
+      label = `HOLD ${fmtHoldCountdown(p.holdEnd - now)}`;
+      hex = 0xa855f7;
+    }
+
+    entry.screenMat.color.setHex(hex);
+    entry.screenMat.emissive.setHex(hex);
+    drawBadge(entry, p.id, label, mode, p.queueUser);
+
+    const isSel = p.id === selectedId;
+    const isHov = p.id === hoveredId;
+    entry.ringMesh.material.opacity = isSel ? 0.92 : (isHov ? 0.5 : 0.0);
+    entry.ringMesh.material.color.setHex(isSel ? 0xffffff : 0x38bdf8);
+  });
+
+  const regFree = pcStates.filter(p => p.zone === "reg" && !p.busy && !p.queueUser).length;
+  const vipFree = pcStates.filter(p => p.zone === "vip" && !p.busy && !p.queueUser).length;
+  const qCount  = pcStates.filter(p => Boolean(p.queueUser)).length;
+
+  if ($("pReg")) $("pReg").textContent = `${regFree} Reguler kosong`;
+  if ($("pVip")) $("pVip").textContent = `${vipFree} VIP kosong`;
+  if ($("pQueueCount")) $("pQueueCount").textContent = `${qCount} antre`;
+}
+
+function updateDetailPanel() {
+  const p = pcStates.find(x => x.id === selectedId) || pcStates[0];
+  if (!p) return;
+  const now = Date.now();
+  const left = (p.busy && p._end) ? (p._end - now) : 0;
+  const isLow = p.busy && p._end && left > 0 && left <= 10 * 60000;
+  const isHold = !p.busy && Boolean(p.queueUser && p.holdEnd);
+
+  $("dId").textContent = p.id;
+  $("dZone").textContent = p.zone === "vip" ? "VIP" : "Reguler";
+  $("dLoc").textContent = p.loc;
+  $("dType").textContent = p.type;
+
+  const badge = $("dBadge");
+  const bookBtn = $("dBookBtn");
+  const qBox = $("dQueueBox");
+
+  if (!p.busy && !isHold) {
+    badge.textContent = "Kosong";
+    badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35";
+    $("dSisa").textContent = "-";
+    $("dNote").textContent = `${p.id} kosong di ${p.loc}. Ketuk tombol di bawah untuk booking via WhatsApp.`;
+    bookBtn.hidden = false;
+    bookBtn.textContent = `Booking ${p.id} via WhatsApp`;
+    bookBtn.onclick = () => openBooking(p);
+  } else if (isHold) {
+    badge.textContent = "Dibooking";
+    badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/35";
+    $("dSisa").textContent = fmtHoldCountdown(p.holdEnd - now);
+    $("dNote").textContent = `PC kosong dan ditahan 10 menit untuk pengantre (${p.queueUser}) sampai login.`;
+    bookBtn.hidden = true;
+  } else {
+    badge.textContent = isLow ? "Segera Habis" : "Dipakai";
+    badge.className = isLow
+      ? "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35"
+      : "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/35";
+    $("dSisa").textContent = p._end ? fmtSisa(left) : "Sedang sesi";
+    $("dNote").textContent = p.queueUser
+      ? `Sedang dipakai dan sudah diantre oleh ${p.queueUser} di belakang PC.`
+      : `PC ini sedang dipakai. Anda tetap bisa booking / mengantre di belakang PC ini.`;
+    bookBtn.hidden = Boolean(p.queueUser);
+    bookBtn.textContent = `Antre PC ${p.id} via WhatsApp`;
+    bookBtn.onclick = () => openBooking(p);
+  }
+
+  if (qBox) {
+    if (p.queueUser) {
+      qBox.hidden = false;
+      $("dQueueInfo").textContent = `Pengantre: ${p.queueUser}` + (isHold ? ` · Batas login ${fmtHoldCountdown(p.holdEnd - now)}` : " · Menunggu sesi pemain selesai");
+    } else {
+      qBox.hidden = true;
+    }
+  }
+}
+
+// ===== BOOKING / ANTRE VIA WHATSAPP =====
+const dlg = $("dlg");
+let bookMode = null;
+
+function soonest() {
+  const t = pcStates.filter(p => p.busy && p._end).sort((a, b) => a._end - b._end);
+  return t.length ? t[0] : null;
+}
+
+function openBooking(p) {
+  bookMode = { type: "pc", pc: p };
+  const isBusy = Boolean(p.busy);
+  $("dTitle").textContent = (isBusy ? "Antre PC " : "Booking ") + p.id;
+  $("dLead").textContent = isBusy
+    ? `PC ${p.id} sedang dipakai. Daftar antrean agar NPC & nama Anda tampil di belakang PC, lalu Anda mendapat countdown 10 menit saat PC kosong.`
+    : `PC ${p.id} (${p.zone === "vip" ? "VIP" : "Reguler"}) sedang kosong. Isi username member di bawah.`;
+  $("fZone").hidden = true;
+  $("fEta").hidden = isBusy;
+  showDlg();
+}
+
+function openQueue() {
+  const s = soonest();
+  bookMode = { type: "antre", soon: s, pc: s };
+  $("dTitle").textContent = "Antre PC berikutnya";
+  $("dLead").textContent = s
+    ? `Semua PC penuh. Paling cepat kosong: ${s.id} (${fmtSisa(s._end - Date.now())} lagi).`
+    : "Semua PC penuh. Operator akan mengabari saat ada PC kosong.";
+  $("fZone").hidden = false;
+  $("fEta").hidden = true;
+  showDlg();
+}
+
+function showDlg() {
+  $("dErr").hidden = true;
+  try { $("dUser").value = localStorage.getItem("gr_user") || $("dUser").value; } catch (e) {}
+  updateWaLink();
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute("open", "");
+  setTimeout(() => $("dUser").focus(), 50);
+}
+
+function waMessage() {
+  const u = $("dUser").value.trim();
+  if (bookMode.type === "pc") {
+    if (bookMode.pc.busy) {
+      return `Halo ${NAMA_WARNET}, saya mau antre PC ${bookMode.pc.id} yang sedang dipakai.\nUsername member: ${u}\nSaya siap login dalam ${HOLD_MINUTES} menit setelah PC tersebut kosong.`;
+    }
+    return `Halo ${NAMA_WARNET}, saya mau booking PC ${bookMode.pc.id}.\nUsername member: ${u}\nPerkiraan sampai: ${$("dEta").value} menit lagi.\nSaya paham PC akan dilepas jika saya belum datang dalam ${HOLD_MINUTES} menit setelah dikonfirmasi.`;
+  }
+  const s = bookMode.soon;
+  return `Halo ${NAMA_WARNET}, semua PC sedang penuh. Saya mau antre PC berikutnya.\nUsername member: ${u}\nZona: ${$("dZoneSel").value}\n${s ? `(Di denah, paling cepat kosong: ${s.id} sekitar ${fmtSisa(s._end - Date.now())} lagi.)\n` : ""}Mohon dikabari jika PC sudah kosong.`;
+}
+
+function updateWaLink() {
+  const a = $("dWa"), u = $("dUser").value.trim(), num = NOMOR_WA.replace(/\D/g, "");
+  if (!u) {
+    a.classList.add("opacity-50");
+    a.href = "#";
+    return;
+  }
+  a.classList.remove("opacity-50");
+  a.href = num ? `https://wa.me/${num}?text=${encodeURIComponent(waMessage())}` : "#";
+}
+
+["dUser", "dEta", "dZoneSel"].forEach(id => {
+  $(id).addEventListener("input", () => { $("dErr").hidden = true; updateWaLink(); });
+  $(id).addEventListener("change", updateWaLink);
+});
+
+$("dWa").addEventListener("click", e => {
+  const num = NOMOR_WA.replace(/\D/g, ""), u = $("dUser").value.trim();
+  if (!u) {
+    e.preventDefault();
+    $("dErr").textContent = "Isi username member dulu.";
+    $("dErr").hidden = false;
+    $("dUser").focus();
+    return;
+  }
+  try { localStorage.setItem("gr_user", u); } catch (err) {}
+
+  if (bookMode && bookMode.pc) {
+    const target = pcStates.find(x => x.id === bookMode.pc.id);
+    if (target) {
+      target.queueUser = u;
+      target.holdEnd = target.busy ? null : (Date.now() + HOLD_MINUTES * 60000);
+      spawnQueueNPC(target, u, false);
+      saveQueues();
+      syncVisuals();
+      updateDetailPanel();
+      showOperatorSpeech(`${u} mengantre di belakang ${target.id}!`);
+    }
+  }
+
+  if (!num) {
+    e.preventDefault();
+  } else {
+    updateWaLink();
+  }
+  setTimeout(() => { if (dlg.close) dlg.close(); }, 250);
+});
+
+$("dCancel").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("qBtn").addEventListener("click", openQueue);
+$("dCancelQueue").addEventListener("click", () => {
+  const p = pcStates.find(x => x.id === selectedId);
+  if (p && p.queueUser) {
+    p.queueUser = null;
+    p.holdEnd = null;
+    removeQueueNPC(p.id);
+    saveQueues();
+    syncVisuals();
+    updateDetailPanel();
+  }
+});
+
+// ===== FIREBASE REALTIME STREAM =====
+function applyFirebaseData(data) {
+  if (!data) return;
+  if (typeof data.hb === "number") hb = data.hb;
+  if (Array.isArray(data.pcs) && data.pcs.length) {
+    const prevMap = Object.fromEntries(pcStates.map(x => [x.id, x]));
+    const incMap = Object.fromEntries(data.pcs.map(x => [x.id, x]));
+
+    pcStates = PC_CATALOG.map(meta => {
+      const prev = prevMap[meta.id] || {};
+      const inc = incMap[meta.id] || { busy: false, sisa: null };
+      const busy = Boolean(inc.busy);
+      let _end = null;
+
+      if (busy) {
+        if (typeof inc.end === "number") _end = inc.end;
+        else if (typeof inc.sisa === "number") {
+          const sameSisa = prev.busy && prev.sisa === inc.sisa && prev._end;
+          _end = sameSisa ? prev._end : Date.now() + inc.sisa * 60000;
+        } else if (prev.busy && prev._end) {
+          _end = prev._end;
+        }
+      }
+
+      let queueUser = prev.queueUser || null;
+      let holdEnd = prev.holdEnd || null;
+
+      if (prev.busy && !busy && queueUser && !holdEnd) {
+        holdEnd = Date.now() + HOLD_MINUTES * 60000;
+        showOperatorSpeech(`${meta.id} kosong! Countdown 10 menit untuk ${queueUser}`);
+      }
+
+      if (!prev.busy && busy) {
+        if (queueUser) {
+          queueUser = null;
+          holdEnd = null;
+          removeQueueNPC(meta.id);
+        }
+        spawnCustomerForPC(meta, false);
+      } else if (prev.busy && !busy) {
+        removeCustomerForPC(meta.id, true);
+      }
+
+      return { ...meta, busy, sisa: inc.sisa ?? null, _end, queueUser, holdEnd };
+    });
+
+    saveQueues();
+    syncVisuals();
+    updateDetailPanel();
+  }
+  tickClock();
+}
+
+function connectFirebase() {
+  if (!FIREBASE_URL) {
+    $("updText").textContent = "FIREBASE_URL kosong";
+    return;
+  }
+  const es = new EventSource(FIREBASE_URL.replace(/\/$/, "") + "/status.json");
+  const onData = e => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.path === "/") applyFirebaseData(m.data);
+      else if (m.path === "/hb") { hb = m.data; tickClock(); }
+      else if (m.path === "/pcs") applyFirebaseData({ pcs: m.data });
+    } catch (err) {}
+  };
+  es.addEventListener("put", onData);
+  es.addEventListener("patch", onData);
+  es.addEventListener("cancel", () => {
+    es.close();
+    setTimeout(connectFirebase, 5000);
+  });
+}
+
+function tickClock() {
+  const full = pcStates.length > 0 && pcStates.every(p => p.busy);
+  $("queueBar").classList.toggle("hidden", !full);
+  $("queueBar").classList.toggle("flex", full);
+  const s = soonest();
+  $("qInfo").textContent = full && s ? `Paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end - Date.now())} lagi.` : "";
+
+  $("clock").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  syncVisuals();
+  updateDetailPanel();
+
+  if (!hb) return;
+  const sec = Math.max(0, Math.round((Date.now() - hb) / 1000));
+  $("updText").textContent = sec < 40 ? "Live 3D" : `Diperbarui ${sec >= 60 ? Math.floor(sec / 60) + " menit" : sec + " detik"} lalu`;
+  const stale = $("staleBanner");
+  stale.classList.toggle("hidden", sec < 120);
+}
+
+let lastFrameTime = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (camAnim.active) {
+    camera.position.lerp(camAnim.desiredPos, 0.08);
+    controls.target.lerp(camAnim.desiredTarget, 0.08);
+    if (
+      camera.position.distanceTo(camAnim.desiredPos) < 0.08 &&
+      controls.target.distanceTo(camAnim.desiredTarget) < 0.08
+    ) {
+      camAnim.active = false;
+    }
+  }
+  controls.update();
+
+  updateNPCs(dt, now / 1000);
+
+  const bubble = $("opSpeech");
+  if (bubble && operatorNpc) {
+    const pos = new THREE.Vector3(-6.8, 2.3, 12.2);
+    pos.project(camera);
+    const container = $("canvasContainer");
+    bubble.style.left = `${(pos.x * 0.5 + 0.5) * container.clientWidth}px`;
+    bubble.style.top = `${(-(pos.y * 0.5) + 0.5) * container.clientHeight}px`;
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.onload = function () {
+  document.querySelectorAll(".cam-btn").forEach(btn => {
+    btn.addEventListener("click", () => setCameraPreset(btn.dataset.cam));
+  });
+
+  $("themeBtn").addEventListener("click", () => {
+    const html = document.documentElement;
+    const isDark = html.classList.toggle("dark");
+    $("themeIcon").textContent = isDark ? "☀️ Terang" : "🌙 Gelap";
+    if (scene) {
+      const col = isDark ? 0x0b111b : 0xe2e8f0;
+      scene.background = new THREE.Color(col);
+      scene.fog = new THREE.FogExp2(col, 0.01);
+    }
+  });
+
+  initThree();
+  loadSavedQueues();
+  syncVisuals();
+  updateDetailPanel();
+  setCameraPreset("all");
+  animate();
+  connectFirebase();
+  setInterval(tickClock, 1000);
+};
 </script>
 </body>
 </html>
