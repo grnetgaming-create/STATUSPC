@@ -1,1586 +1,955 @@
 <!doctype html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Status PC WarnetGR · Denah 3D</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status PC WarnetGR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: {
-          display: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
-          sans: ['"Inter"', 'system-ui', 'sans-serif']
-        }
-      }
-    }
-  };
-</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  [hidden] { display: none !important; }
-  @keyframes pulseDot { 50% { opacity: 0.3; } }
-  .live-dot { animation: pulseDot 1.8s infinite; }
-  dialog::backdrop { background: rgba(5, 10, 18, 0.75); backdrop-filter: blur(4px); }
+:root{
+  --bg:#eef1f5;--panel:#ffffff;--ink:#17202b;--muted:#5a6779;--line:#d8dee7;
+  --free:#138a48;--free-bg:#d8f4e3;--busy:#2a4a80;--busy-bg:#e1e8f5;--low:#9a4a04;--low-bg:#fde8c2;
+  --accent:#2f63d0;--wa:#17a34a;--mine:#d99a00;--shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(20,30,50,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1218;--panel:#151c27;--ink:#e6ebf2;--muted:#94a2b6;--line:#273141;
+  --free:#4ade8c;--free-bg:#11331e;--busy:#a9c1ee;--busy-bg:#1a2840;--low:#fbbf24;--low-bg:#38280a;
+  --accent:#7ea4ff;--wa:#2fc56a;--mine:#facc15;--shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#0d1218;--panel:#151c27;--ink:#e6ebf2;--muted:#94a2b6;--line:#273141;
+  --free:#4ade8c;--free-bg:#11331e;--busy:#a9c1ee;--busy-bg:#1a2840;--low:#fbbf24;--low-bg:#38280a;
+  --accent:#7ea4ff;--wa:#2fc56a;--mine:#facc15;--shadow:none;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header.top{max-width:1440px;margin:0 auto;padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{margin:0;font-weight:800;font-size:24px;letter-spacing:-.3px}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.mode{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--busy-bg);color:var(--busy);font-weight:700;font-size:12px}
+.mode.live{background:var(--free-bg);color:var(--free)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:flex;align-items:baseline;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 11px;box-shadow:var(--shadow);font-size:13px;color:var(--muted)}
+.chip b{font-size:20px;line-height:1;font-weight:800;color:var(--free)}
+.chip.q b{color:var(--low)}
+.chip.clock b{color:var(--ink)}
+.chip.mine{border-color:var(--mine);color:var(--ink);cursor:pointer}
+.chip.mine b{color:var(--mine);font-size:15px}
+.tabs{display:none;max-width:1440px;margin:0 auto;padding:4px 16px 0;gap:8px}
+.tabs button{flex:1;font:700 15px "Plus Jakarta Sans",sans-serif;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs button small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.wrap{max-width:1440px;margin:0 auto;padding:10px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 310px;gap:16px;align-items:start}
+.floor{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);min-width:0}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 4px 8px}
+.fhead h2{margin:0;font-size:16px;font-weight:800}
+.fhead small{font-size:13px;color:var(--muted);font-weight:600}
+.zoom{display:flex;gap:4px}
+.zoom button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 18px/1 system-ui,sans-serif;cursor:pointer}
+.zoom button:hover{border-color:var(--accent)}
+.vp{overflow:auto;border-radius:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#2a313b}
+.stage{position:relative;width:calc(var(--z,1)*100%);container-type:inline-size}
+.stage canvas{display:block;width:100%;height:auto;touch-action:pan-x pan-y}
+.hint{font-size:12px;color:var(--muted);margin:6px 4px 0;display:none}
+.layer{position:absolute;inset:0;pointer-events:none}
+.tag{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);min-width:9cqw;padding:.45cqw .9cqw .5cqw;border-radius:1.4cqw;border:0;font:800 2.3cqw/1.1 "Plus Jakarta Sans",sans-serif;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;white-space:nowrap;box-shadow:0 .35cqw .9cqw rgba(0,0,0,.35);transition:transform .15s}
+.tag .st{font-size:1.95cqw;font-weight:700;opacity:.95}
+.tag.free{background:#2fd47a;color:#06301a}
+.tag.busy{background:#1d2b45;color:#e2eaff}
+.tag.low{background:#f59e0b;color:#2b1800}
+.tag.mq{box-shadow:0 0 0 .5cqw #facc15,0 .35cqw .9cqw rgba(0,0,0,.35)}
+.tag.sel{outline:.5cqw solid #fff;outline-offset:.3cqw;z-index:3}
+.tag:hover{transform:translate(-50%,-50%) scale(1.06);z-index:2}
+.tag:focus-visible{outline:.6cqw solid #facc15}
+.room{position:absolute;transform:translate(-50%,-50%);font:800 2.4cqw/1 "Plus Jakarta Sans",sans-serif;color:rgba(255,255,255,.85);white-space:nowrap;letter-spacing:.25cqw;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.45)}
+.room.dark{color:rgba(30,38,52,.55);text-shadow:none}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.muted{color:var(--muted);font-size:13px;margin:0 0 10px}
+.legend{display:grid;gap:8px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:8px}
+.sw{width:30px;height:16px;border-radius:5px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 14px "Plus Jakarta Sans",sans-serif;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;width:100%}
+.btn:hover{border-color:var(--accent)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.mine{background:#facc15;border-color:#facc15;color:#2b2100}
+.btn.dim{opacity:.55}
+.btn.ghost{background:transparent}
+.btns{display:grid;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;width:100%}
+.info .ih{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pcid{font-weight:800;font-size:26px;line-height:1}
+.badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--busy-bg);color:var(--busy)}
+.badge.free{background:var(--free-bg);color:var(--free)}
+.badge.low{background:var(--low-bg);color:var(--low)}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;font-size:14px}
+.info dt{color:var(--muted)}
+.info dd{margin:0;font-weight:700}
+.info p{font-size:13px;color:var(--muted);margin:0 0 10px}
+.sheet-x{display:none}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(430px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(5,10,20,.55)}
+dialog form{padding:18px;display:grid;gap:10px}
+dialog h3{margin:0;font-size:20px;font-weight:800}
+dialog p{margin:0;color:var(--muted);font-size:14px}
+.field{display:grid;gap:4px;font-size:13px;font-weight:700}
+.rules{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.err{color:#d33;font-size:13px;font-weight:700}
+.ok{color:var(--free)!important;font-size:13px;font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:40;background:#facc15;color:#2b2100;font-weight:800;padding:12px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px);transition:transform .35s;font-size:14px;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.stale{display:none;max-width:1440px;margin:0 auto 4px;padding:0 16px}
+.stale div{background:var(--low-bg);color:var(--low);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+body.is-stale .stale{display:block}
+
+:root{--tbg:#f4f0e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tbg:#18202c}}
+:root[data-theme="dark"]{--tbg:#18202c}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;color:var(--muted);font:700 13px "Plus Jakarta Sans",sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+body[data-view="kotak"] .vp,body[data-view="kotak"] .zoom,body[data-view="kotak"] .hint{display:none!important}
+body[data-view="denah"] .tiles{display:none}
+.tiles{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--tbg)}
+#tiles-f1{grid-template-columns:8px minmax(0,1fr) minmax(6px,.3fr) minmax(0,1fr) 8px minmax(0,1fr);grid-template-rows:auto auto 4px auto auto 4px auto auto auto}
+#tiles-f2{grid-template-columns:minmax(0,.7fr) minmax(0,2fr)}
+.room2{border:2px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:6px;background:rgba(127,127,160,.06)}
+.room2 h4{grid-column:1/-1;grid-row:1;margin:0 2px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+#rk{grid-template-columns:minmax(0,.55fr) minmax(0,1fr) 8px}
+#rn{grid-template-columns:8px minmax(0,1fr) minmax(0,1fr) 8px}
+.desk{background:linear-gradient(90deg,#b8875a,#cfa172);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lm{border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:6px;min-height:40px}
+.lm.stairs{border-style:solid;background:repeating-linear-gradient(90deg,rgba(167,125,86,.28) 0 7px,rgba(167,125,86,.1) 7px 13px)}
+.lmq{display:flex;gap:3px}
+.lmq i{width:10px;height:10px;border-radius:50%;background:#e0b23c;animation:hop 1s ease-in-out infinite}
+.tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;column-gap:4px;min-height:78px;padding:8px 7px 7px 10px;border-radius:12px;border:2px solid transparent;font-family:inherit;text-align:left;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.tile:active{transform:scale(.96)}
+.tid{grid-column:1;grid-row:1;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap}
+.tst{grid-column:1;grid-row:2;font-size:15.5px;font-weight:800;line-height:1.2;white-space:nowrap}
+.fig{position:absolute;right:4px;bottom:4px;width:30px;height:27px}
+.tbar{grid-column:1/-1;grid-row:3;height:5px;margin-right:30px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:5px}
+.tbar i{display:block;height:100%;border-radius:3px;background:currentColor;transition:width .5s}
+.tcta{grid-column:1/-1;grid-row:4;margin-right:28px;font-size:11px;font-weight:700;opacity:.8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.free{background:#dcf7e8;color:#0b5a30;border-color:#2fd47a;animation:pulse 2.2s ease-in-out infinite}
+.tile.free .tbar{display:none}
+.tile.busy{background:#1d2b45;color:#e6eeff}
+.tile.low{background:#f59e0b;color:#2b1800}
+.tile.low .tbar{background:rgba(0,0,0,.15)}
+.tile.mq{border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.5)}
+.tile.sel{outline:3px solid var(--accent);outline-offset:2px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,212,122,0)}50%{box-shadow:0 0 0 5px rgba(47,212,122,.3)}}
+.fig .mon{fill:#2b3240}.fig .scr{fill:#3a4a63}
+.tile.busy .scr,.tile.low .scr{animation:scr 1.6s steps(1) infinite}
+@keyframes scr{0%{fill:#38bdf8}25%{fill:#22c55e}50%{fill:#facc15}75%{fill:#a78bfa}}
+.fig .head,.fig .hand{fill:#e2ac7f}.fig .hair{fill:#2a1d14}.fig .bodyp{fill:var(--shirt,#3b82f6)}
+.fig .chair rect{fill:#7a8496}
+.tile.free .ppl{display:none}
+.tile.busy .hand,.tile.low .hand{animation:type .28s ease-in-out infinite alternate}
+.tile .h2{animation-delay:.14s!important}
+@keyframes type{to{transform:translateY(-1.8px)}}
+.tile.busy .ppl,.tile.low .ppl{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(.8px)}}
+.tile.in .ppl{animation:walkin .9s ease-out}
+@keyframes walkin{from{transform:translateX(28px);opacity:0}}
+.ghost{display:none}
+.tile.out .ghost{display:block;animation:walkout 1s ease-in forwards}
+@keyframes walkout{to{transform:translateX(32px);opacity:0}}
+.tile.flash{animation:flash .9s}
+@keyframes flash{30%{transform:scale(1.07)}}
+.mfig{position:absolute;right:-7px;top:-12px;width:24px;height:28px;display:none;animation:hop 1s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.tile.mq .mfig{display:block}
+@keyframes hop{50%{transform:translateY(-4px)}}
+.conf{position:absolute;left:50%;top:40%;width:7px;height:7px;border-radius:2px;pointer-events:none;animation:conf 1.1s ease-out forwards;z-index:5}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media (max-width:760px){#tiles-f1{grid-template-columns:7px minmax(0,1fr) 4px minmax(0,1fr) 7px minmax(0,1fr)}}
+@media (max-width:380px){.tid{font-size:14px}.tst{font-size:14px}.fig{width:25px;height:23px}.tiles{padding:7px;gap:5px}.tile{padding:7px 5px 6px 8px}}
+@media (prefers-reduced-motion:reduce){.tile,.tile *,.mfig,.lmq i{animation:none!important}}
+@media (max-width:1200px){
+  .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  aside{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+}
+@media (max-width:760px){
+  header.top{padding:12px 12px 6px}
+  .tabs{display:flex;padding:4px 12px 0}
+  .wrap{grid-template-columns:minmax(0,1fr);padding:10px 12px 24px}
+  .wrap[data-show="f1"] #sec-f2,.wrap[data-show="f2"] #sec-f1{display:none}
+  .floor{padding:8px}
+  .vp{max-height:72vh}
+  .hint{display:block}
+  h1{font-size:20px}
+  .chip{padding:6px 9px}
+  .chip.clock{display:none}
+  .info{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;padding-bottom:max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+  .info.open{transform:none}
+  .info .empty{display:none}
+  .sheet-x{display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){.tag,.info,.toast{transition:none}}
 </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-[#0b111b] dark:text-slate-100 font-sans select-none transition-colors duration-200">
-
-<div class="relative w-full h-full flex flex-col">
-
-  <!-- Top HUD Bar -->
-  <header class="z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 bg-white/90 dark:bg-[#111927]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-500 font-display font-bold text-lg">
-        GR
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 id="pageTitle" class="font-display font-bold text-base sm:text-xl tracking-wide leading-tight">Status PC WarnetGR</h1>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Live Publik</span>
-        </div>
-        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Ketuk PC kosong atau terpakai untuk booking / daftar antre lewat WhatsApp</p>
-      </div>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold">
-        <span id="pReg" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">0 Reguler kosong</span>
-        <span id="pVip" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">0 VIP kosong</span>
-        <span id="pQueueCount" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">0 antre</span>
-      </div>
-
-      <div class="flex items-center bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium">
-        <button data-cam="all" class="cam-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Semua Lantai</button>
-        <button data-cam="f1" class="cam-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Lantai 1</button>
-        <button data-cam="f2" class="cam-btn px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Lantai 2</button>
-        <button data-cam="reset" class="cam-btn px-2 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-500 transition" title="Reset Kamera">↺</button>
-      </div>
-
-      <div class="flex items-center gap-2.5 pl-1">
-        <button id="themeBtn" type="button" class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:border-blue-400 transition">
-          <span id="themeIcon">☀️ Terang</span>
-        </button>
-        <div class="text-right hidden md:block">
-          <div id="clock" class="font-display font-bold text-lg leading-none tabular-nums">--:--</div>
-          <div class="flex items-center justify-end gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-            <span id="updText">Menghubungkan...</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Stale Data Banner -->
-  <div id="staleBanner" class="hidden z-20 px-4 py-2 bg-amber-500 text-amber-950 text-xs sm:text-sm font-semibold text-center">
-    Data tidak diperbarui lebih dari 2 menit. Status di denah mungkin belum terbaru.
+<body data-view="kotak">
+<header class="top">
+  <div>
+    <h1>WarnetGR · Status PC</h1>
+    <p class="sub"><span class="mode" id="modeBadge">Simulasi</span> <span id="upd">Data contoh, bukan data asli</span></p>
   </div>
-
-  <!-- Main Workspace -->
-  <div class="relative flex-1 flex flex-col lg:flex-row overflow-hidden">
-
-    <!-- 3D Viewport -->
-    <div id="canvasContainer" class="relative flex-1 w-full h-full min-h-[340px]">
-      <canvas id="sceneCanvas"></canvas>
-
-      <div id="opSpeech" class="pointer-events-none absolute z-10 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold shadow-lg border border-slate-300 dark:border-slate-600 transition-opacity duration-300 opacity-0 -translate-x-1/2 -translate-y-full">
-        Selamat datang di WarnetGR!
-      </div>
-
-      <div id="hoverTip" class="pointer-events-none hidden sm:block absolute z-10 px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-xs font-display tracking-wide shadow-md border border-slate-700 opacity-0 transition-opacity duration-150">
-        GR-04 · Kosong
-      </div>
-
-      <div class="pointer-events-none absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-[#111927]/85 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 shadow">
-        <span>🏢 <strong>Kiri:</strong> Lantai 1 Reguler (13 PC)</span>
-        <span class="text-slate-400">|</span>
-        <span>👑 <strong>Kanan:</strong> Lantai 2 VIP (10 Unit)</span>
-      </div>
-    </div>
-
-    <!-- Right Sidebar -->
-    <aside class="z-20 w-full lg:w-[340px] xl:w-[360px] max-h-[46vh] lg:max-h-full overflow-y-auto bg-white/95 dark:bg-[#111927]/95 backdrop-blur-md border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 flex flex-col gap-3.5">
-
-      <!-- Selected Unit Detail -->
-      <section class="rounded-2xl bg-slate-50 dark:bg-[#172234] border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex flex-col gap-2.5" aria-live="polite">
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/70">
-          <div>
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Unit Terpilih</span>
-            <h2 id="dId" class="font-display font-bold text-2xl leading-tight">GR-04</h2>
-          </div>
-          <span id="dBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35">Kosong</span>
-        </div>
-
-        <div class="grid grid-cols-[92px_1fr] gap-y-1.5 gap-x-2 text-xs sm:text-sm">
-          <span class="text-slate-500 dark:text-slate-400">Zona</span>
-          <span id="dZone" class="font-semibold">Reguler</span>
-
-          <span class="text-slate-500 dark:text-slate-400">Lokasi</span>
-          <span id="dLoc" class="font-semibold">Lantai 1 · Meja Kiri</span>
-
-          <span class="text-slate-500 dark:text-slate-400">Tipe Unit</span>
-          <span id="dType" class="font-semibold">PC Gaming</span>
-
-          <span class="text-slate-500 dark:text-slate-400">Sisa waktu</span>
-          <span id="dSisa" class="font-display font-bold text-base tabular-nums text-emerald-500">-</span>
-        </div>
-
-        <p id="dNote" class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#101826] p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 leading-relaxed">
-          Ketuk unit di denah 3D untuk melihat detail, booking PC kosong, atau daftar antre pada PC yang sedang dipakai.
-        </p>
-
-        <!-- Queue Box -->
-        <div id="dQueueBox" hidden class="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/35 text-xs flex flex-col gap-1.5">
-          <div class="font-bold text-purple-600 dark:text-purple-300">Status Antrean PC Ini</div>
-          <p id="dQueueInfo" class="text-slate-700 dark:text-slate-200 m-0"></p>
-          <button id="dCancelQueue" type="button" class="self-start px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 border border-rose-500/30 font-semibold text-[11px] cursor-pointer">Batalkan Antrean</button>
-        </div>
-
-        <button id="dBookBtn" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-[#25d366] hover:brightness-105 text-[#05210f] font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-          Booking PC ini via WhatsApp
-        </button>
-      </section>
-
-      <!-- Full Queue Bar -->
-      <section id="queueBar" class="hidden flex-col gap-2 rounded-2xl bg-amber-500/10 border border-amber-500/35 p-3.5">
-        <p class="text-xs font-medium text-amber-800 dark:text-amber-200">
-          Semua PC sedang penuh. <span id="qInfo"></span>
-        </p>
-        <button id="qBtn" type="button" class="w-full px-3.5 py-2 rounded-xl bg-[#25d366] text-[#05210f] font-bold text-xs shadow-sm cursor-pointer">
-          Antre PC berikutnya
-        </button>
-      </section>
-
-      <!-- Legend -->
-      <section class="rounded-2xl bg-slate-50 dark:bg-[#172234] border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
-        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">Keterangan Status</h3>
-        <div class="grid gap-2 text-xs">
-          <div class="flex items-center gap-2.5">
-            <span class="w-4 h-4 rounded-md bg-[#22c55e] flex-none"></span>
-            <span><strong class="text-emerald-600 dark:text-emerald-400">Kosong</strong> — bisa langsung dibooking</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-4 h-4 rounded-md bg-[#3b82f6] flex-none"></span>
-            <span><strong class="text-blue-600 dark:text-blue-400">Dipakai</strong> — bisa diantre (NPC berdiri di belakang PC)</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-4 h-4 rounded-md bg-[#f59e0b] flex-none"></span>
-            <span><strong class="text-amber-600 dark:text-amber-400">Sisa ≤ 10 menit</strong> — segera selesai</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-4 h-4 rounded-md bg-[#a855f7] flex-none"></span>
-            <span><strong class="text-purple-600 dark:text-purple-400">Dibooking (Hold 10 mnt)</strong> — menunggu login pengantre</span>
-          </div>
-        </div>
-      </section>
-
-    </aside>
+  <div class="seg" role="group" aria-label="Pilih tampilan"><button id="vKotak" type="button" aria-pressed="true">Kotak</button><button id="vDenah" type="button" aria-pressed="false">Denah animasi</button></div>
+  <div class="chips" aria-live="polite">
+    <span class="chip"><b id="cReg">0</b> Reguler kosong</span>
+    <span class="chip"><b id="cVip">0</b> VIP kosong</span>
+    <span class="chip q" id="chipQ"><b id="cQ">0</b> antre di kasir</span>
+    <span class="chip mine" id="chipMine" hidden title="Lihat antrean kamu"><b id="cMine"></b></span>
+    <span class="chip clock"><b id="clock">--:--</b></span>
   </div>
-</div>
-
-<!-- Booking / Queue Dialog -->
-<dialog id="dlg" class="rounded-2xl bg-white dark:bg-[#141e2e] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 p-0 w-[min(440px,calc(100vw-32px))] shadow-2xl">
-  <form id="dForm" method="dialog" novalidate class="p-5 grid gap-3.5">
-    <h3 id="dTitle" class="font-display font-bold text-xl m-0">Booking PC</h3>
-    <p id="dLead" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 m-0"></p>
-
-    <div id="fZone" hidden class="grid gap-1.5">
-      <label for="dZoneSel" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Zona yang diinginkan</label>
-      <select id="dZoneSel" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
-        <option value="Bebas">Bebas (mana saja)</option>
-        <option value="Reguler">Reguler</option>
-        <option value="VIP">VIP</option>
-      </select>
+</header>
+<div class="stale"><div>Data belum diperbarui lebih dari 2 menit. Tampilan mungkin tidak sesuai kondisi warnet.</div></div>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-f="f1">Lantai 1 · Reguler<small id="tF1"></small></button>
+  <button role="tab" aria-selected="false" data-f="f2">Lantai 2 · VIP<small id="tF2"></small></button>
+</nav>
+<main class="wrap" id="wrap" data-show="f1">
+  <section class="floor" id="sec-f1">
+    <div class="fhead"><div><h2>Lantai 1 · Reguler</h2><small id="sF1"></small></div>
+      <div class="zoom"><button data-k="f1" data-z="-1" aria-label="Perkecil">−</button><button data-k="f1" data-z="1" aria-label="Perbesar">+</button></div></div>
+    <div class="tiles" id="tiles-f1">
+      <div class="lm" style="grid-column:2/5;grid-row:1">Toilet</div>
+      <div class="lm stairs" style="grid-column:2/5;grid-row:2">Tangga ke VIP ↑</div>
+      <div class="desk" style="grid-column:5;grid-row:1/3"></div>
+      <div class="desk" style="grid-column:5;grid-row:4/6"></div>
+      <div class="desk" style="grid-column:5;grid-row:7/9"></div>
+      <div class="desk" style="grid-column:1;grid-row:4/8"></div>
+      <div class="lm" style="grid-column:1/3;grid-row:9">Pintu masuk</div>
+      <div class="lm" style="grid-column:3/7;grid-row:9">Operator <span class="lmq" id="lmQ"></span></div>
     </div>
-
-    <div class="grid gap-1.5">
-      <label for="dUser" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Username member</label>
-      <input id="dUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="contoh: krisna3" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+    <div class="vp" id="vp-f1"><div class="stage" id="st-f1"><canvas id="cv-f1" aria-label="Denah lantai 1, ruang Reguler"></canvas><div class="layer" id="lay-f1"></div></div></div>
+    <p class="hint">Geser denah untuk melihat sisi lain. Ketuk PC untuk detail.</p>
+  </section>
+  <section class="floor" id="sec-f2">
+    <div class="fhead"><div><h2>Lantai 2 · VIP</h2><small id="sF2"></small></div>
+      <div class="zoom"><button data-k="f2" data-z="-1" aria-label="Perkecil">−</button><button data-k="f2" data-z="1" aria-label="Perbesar">+</button></div></div>
+    <div class="tiles" id="tiles-f2">
+      <div class="lm stairs" style="grid-column:1;grid-row:1">Tangga dari lantai 1</div>
+      <div class="room2" id="rk" style="grid-column:2;grid-row:1"><h4>RUANGAN KIRI</h4><div class="lm" style="grid-column:1;grid-row:2/4">Sofa</div><div class="desk" style="grid-column:3;grid-row:2/6"></div></div>
+      <div class="lm" style="grid-column:1/-1;grid-row:2;min-height:30px">Lorong</div>
+      <div class="lm" style="grid-column:1;grid-row:3">Lounge &amp; vending</div>
+      <div class="room2" id="rn" style="grid-column:2;grid-row:3"><h4>RUANGAN KANAN</h4><div class="lm" style="grid-column:2;grid-row:2/4">Sofa</div><div class="desk" style="grid-column:4;grid-row:2/6"></div><div class="desk" style="grid-column:1;grid-row:4/6"></div></div>
     </div>
-
-    <div id="fEta" class="grid gap-1.5">
-      <label for="dEta" class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Perkiraan sampai</label>
-      <select id="dEta" class="rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
-        <option value="5">5 menit</option>
-        <option value="10" selected>10 menit</option>
-        <option value="15">15 menit</option>
-      </select>
+    <div class="vp" id="vp-f2"><div class="stage" id="st-f2"><canvas id="cv-f2" aria-label="Denah lantai 2, ruang VIP"></canvas><div class="layer" id="lay-f2"></div></div></div>
+    <p class="hint">Geser denah untuk melihat sisi lain. Ketuk PC untuk detail.</p>
+  </section>
+  <aside>
+    <div class="card info" id="info">
+      <div class="empty" id="iEmpty">
+        <h3>Detail PC</h3>
+        <p class="muted">Ketuk PC di denah. PC kosong bisa dibooking, PC yang dipakai bisa diantre. Ketuk orang untuk melihat sedang apa.</p>
+      </div>
+      <div id="iBody" hidden>
+        <div class="ih"><span class="pcid" id="iId">GR-01</span><span class="badge" id="iSt">Kosong</span></div>
+        <dl>
+          <dt>Zona</dt><dd id="iZone">Reguler</dd>
+          <dt>Lokasi</dt><dd id="iLoc">Lantai 1</dd>
+          <dt>Sisa waktu</dt><dd id="iLeft">-</dd>
+        </dl>
+        <p id="iNote"></p>
+        <div class="btns">
+          <button class="btn wa" id="iBook" type="button">Booking PC ini</button>
+          <button class="btn mine" id="iQueue" type="button">Antre PC ini</button>
+          <button class="btn" id="iCancel" type="button">Batalkan antrean saya</button>
+          <button class="btn ghost sheet-x" id="iClose" type="button">Tutup</button>
+        </div>
+      </div>
     </div>
+    <div class="card">
+      <h3>Keterangan</h3>
+      <div class="legend">
+        <div><span class="sw" style="background:#2fd47a"></span>Kosong, bisa dibooking</div>
+        <div><span class="sw" style="background:#1d2b45"></span>Dipakai, bisa diantre</div>
+        <div><span class="sw" style="background:#f59e0b"></span>Sisa 10 menit atau kurang</div>
+        <div><span class="sw" style="background:#fff;box-shadow:0 0 0 3px #facc15 inset"></span>Antrean / booking kamu</div>
+      </div>
+    </div>
+    <div class="card" id="simCard" hidden>
+      <h3>Kontrol</h3>
+      <p class="muted" id="simNote">Mode simulasi memakai data contoh supaya animasinya terlihat.</p>
+      <label class="field" style="margin-bottom:10px">Sumber data
+        <select id="modeSel">
+          <option value="sim">Simulasi (data contoh)</option>
+          <option value="live">Live dari Firebase (data asli)</option>
+          <option value="lokal">Lokal dari server warnet (/status)</option>
+        </select>
+      </label>
+      <div class="btns" id="simBtns">
+        <div class="row2">
+          <button class="btn" id="bReg" type="button">+ Pelanggan</button>
+          <button class="btn" id="bVip" type="button">+ Pelanggan VIP</button>
+        </div>
+        <button class="btn" id="bEnd" type="button">Akhiri satu sesi</button>
+        <label class="check"><input type="checkbox" id="bFast" style="width:auto"> Waktu cepat (1 detik = 1 menit)</label>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
 
-    <ul class="m-0 pl-5 pr-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0b111b] border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 grid gap-1.5 list-disc">
-      <li>Booking & antre PC hanya untuk <b>member</b>.</li>
-      <li id="ruleTime">Setelah PC kosong, pengantre punya waktu <b>10 menit</b> untuk login. Lewat dari itu, PC dilepas otomatis.</li>
-      <li>Konfirmasi dikirim ke operator via WhatsApp dan NPC pengantre langsung tampil di belakang PC.</li>
-      <li><strong class="text-amber-500">Jangan kirim password.</strong> Cukup username, login sendiri saat datang.</li>
+<dialog id="dlg">
+  <form method="dialog" onsubmit="return false">
+    <h3 id="dTitle">Booking</h3>
+    <p id="dLead"></p>
+    <label class="field">Nama / username member<input id="dUser" autocomplete="username" maxlength="40" placeholder="contoh: andi99"></label>
+    <label class="field" id="fEta">Perkiraan sampai
+      <select id="dEta"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option></select>
+    </label>
+    <ul class="rules">
+      <li>Khusus member terdaftar.</li>
+      <li id="rTime">Harus datang dalam <b class="bt">15 menit</b> setelah dikonfirmasi operator.</li>
+      <li>Jangan kirim password lewat WhatsApp.</li>
     </ul>
-
-    <p id="dErr" hidden class="text-xs font-medium text-rose-500 m-0"></p>
-
-    <div class="flex items-center justify-end gap-2 pt-1">
-      <button id="dCancel" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Batal</button>
-      <a id="dWa" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-[#25d366] text-[#05210f] font-bold text-xs shadow-sm">Lanjut ke WhatsApp</a>
+    <p class="err" id="dErr" hidden></p>
+    <p class="ok" id="dOk" hidden></p>
+    <div class="acts">
+      <button type="button" class="btn ghost" id="dCancel">Batal</button>
+      <a class="btn wa" id="dWa" href="#" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
     </div>
   </form>
 </dialog>
 
 <script>
-// ===== PENGATURAN (isi sesuai PANDUAN-PUBLIK.txt) =====
-const NAMA_WARNET = "Warnet GR RAJEG";
-const NOMOR_WA = "6289502407105";             // contoh: "6281234567890"
-const BATAS_DATANG = 15;         // menit
+/* ===================== PENGATURAN ===================== */
+const NAMA_WARNET = "WarnetGR";
+const NOMOR_WA = "";          // ISI nomor WhatsApp booking, format 62xxxxxxxxxx (tanpa + dan tanpa 0 di depan). contoh: "6281234567890"
+const BATAS_DATANG = 15;      // menit
 const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";
-// =======================================================
+const MODE_AWAL = new URLSearchParams(location.search).get("mode") || "live";  // "live" = data asli dari Firebase. Untuk mencoba animasi: tambahkan ?mode=sim di akhir alamat
+const ALIAS = { "DESKTOP-AO7J1DF": "VIP-09" };
+const ANTRE_KEDALUWARSA = 30; // menit, antrean di HP pelanggan hilang sendiri
 
-const LONG_DESKS_F1 = [
-  { x: -8.4, z: -8.2, width: 1.55, depth: 6.4 },
-  { x: -8.4, z: -0.4, width: 1.95, depth: 6.2 },
-  { x: -8.4, z:  7.2, width: 1.95, depth: 6.2 }
-];
-
-const PC_CATALOG = [
-  { id: "GR-05", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z: -2.2, rotY: Math.PI / 2, deskGroup: "f1_left" },
-  { id: "GR-04", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z:  1.1, rotY: Math.PI / 2, deskGroup: "f1_left" },
-  { id: "GR-03", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Kiri", type: "PC Gaming", x: -16.6, z:  4.4, rotY: Math.PI / 2, deskGroup: "f1_left" },
-
-  { id: "GR-02", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Atas", type: "PC Gaming", x: -8.4, z: -9.8, rotY: -Math.PI / 2, deskGroup: "f1_top" },
-  { id: "GR-01", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Atas", type: "PC Gaming", x: -8.4, z: -6.6, rotY: -Math.PI / 2, deskGroup: "f1_top" },
-
-  { id: "GR-10", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kiri)",  type: "PC Gaming", x: -8.4, z: -1.9, rotY: -Math.PI / 2, deskGroup: "f1_mid_l" },
-  { id: "GR-09", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kiri)",  type: "PC Gaming", x: -8.4, z:  1.1, rotY: -Math.PI / 2, deskGroup: "f1_mid_l" },
-  { id: "GR-15", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kanan)", type: "PC Gaming", x: -8.4, z: -1.9, rotY:  Math.PI / 2, deskGroup: "f1_mid_r" },
-  { id: "GR-14", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Tengah (Kanan)", type: "PC Gaming", x: -8.4, z:  1.1, rotY:  Math.PI / 2, deskGroup: "f1_mid_r" },
-
-  { id: "GR-08", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kiri)",  type: "PC Gaming", x: -8.4, z:  5.7, rotY: -Math.PI / 2, deskGroup: "f1_bot_l" },
-  { id: "GR-07", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kiri)",  type: "PC Gaming", x: -8.4, z:  8.7, rotY: -Math.PI / 2, deskGroup: "f1_bot_l" },
-  { id: "GR-13", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kanan)", type: "PC Gaming", x: -8.4, z:  5.7, rotY:  Math.PI / 2, deskGroup: "f1_bot_r" },
-  { id: "GR-12", zone: "reg", floor: 1, loc: "Lantai 1 · Meja Panjang Bawah (Kanan)", type: "PC Gaming", x: -8.4, z:  8.7, rotY:  Math.PI / 2, deskGroup: "f1_bot_r" },
-
-  { id: "VIP-10", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z: -10.2, rotY: -Math.PI / 2 },
-  { id: "VIP-08", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -7.2, rotY: -Math.PI / 2 },
-  { id: "VIP-07", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -4.2, rotY: -Math.PI / 2 },
-  { id: "VIP-06", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kiri",  type: "PC VIP",      x: 16.6, z:  -1.2, rotY: -Math.PI / 2 },
-
-  // Ruangan Kanan & Zona Bawah (DESKTOP-AO7J1DF di sebelah kanan VIP-05 & VIP-04; VIP-03 di sebelah kanan VIP-04)
-  { id: "VIP-05",          zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "PC VIP",      x: 16.6, z:  2.8, rotY: -Math.PI / 2 },
-  { id: "DESKTOP-AO7J1DF", zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "Desktop VIP", x: 16.6, z:  6.0, rotY: -Math.PI / 2, isDesktop: true },
-  { id: "VIP-04",          zone: "vip", floor: 2, loc: "Lantai 2 · Ruangan Kanan", type: "PC VIP",      x: 16.6, z:  9.2, rotY: -Math.PI / 2 },
-  { id: "VIP-02",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 11.4, z:  6.4, rotY: Math.PI / 2 },
-  { id: "VIP-01",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 11.4, z:  9.6, rotY: Math.PI / 2 },
-  { id: "VIP-03",          zone: "vip", floor: 2, loc: "Lantai 2 · Zona Bawah",    type: "PC VIP",      x: 16.6, z: 11.8, rotY: Math.PI }
-];
-
+/* ===================== DASAR ===================== */
 const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[(Math.random()*arr.length)|0];
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){ r=Math.min(r,w/2,h/2); this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); };
+}
+function rr(c,x,y,w,h,r,col){ c.fillStyle=col; c.beginPath(); c.roundRect(x,y,w,h,r); c.fill(); }
+function rect(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+function ell(c,x,y,rx,ry,col){ if(col) c.fillStyle=col; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); }
 
-let pcStates = PC_CATALOG.map(meta => ({ ...meta, busy: false, sisa: null, _end: null, queueUser: null, holdEnd: null }));
-let selectedId = "GR-04";
-let hoveredId = null;
-let hb = 0;
-const HOLD_MINUTES = 10;
-const QUEUE_STORE_KEY = "warnetgr_pc_queues_v1";
+function mkFloor(key,w,h){ return {key,w,h,grid:new Uint8Array(w*h)}; }
+const F1 = mkFloor("f1",30,44), F2 = mkFloor("f2",30,42);
+const FL = {f1:F1, f2:F2};
+function block(f,x,y,w,h,v=1){ for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) if(i>=0&&j>=0&&i<f.w&&j<f.h) f.grid[j*f.w+i]=v; }
 
-document.title = `Status PC ${NAMA_WARNET} · Denah 3D`;
-$("pageTitle").textContent = `Status PC ${NAMA_WARNET}`;
-document.querySelectorAll("#ruleTime b").forEach(b => b.textContent = HOLD_MINUTES + " menit");
+/* ---- Lantai 1 (Reguler) ---- */
+block(F1,0,0,30,1); block(F1,0,0,1,41); block(F1,29,0,1,41);
+block(F1,0,41,30,1); block(F1,3,41,4,1,0);
+block(F1,0,0,17,4); block(F1,0,5,17,4);
+block(F1,3,13,2,18); block(F1,8,37,9,2);
+block(F1,22,1,2,11); block(F1,22,13,2,12); block(F1,22,26,2,12);
+block(F1,18,39,2,2); block(F1,1,39,1,1); block(F1,28,40,1,1); block(F1,18,1,1,1);
+/* ---- Lantai 2 (VIP) ---- */
+block(F2,0,0,30,1); block(F2,0,0,1,42); block(F2,29,0,1,42); block(F2,0,41,30,1);
+block(F2,1,1,8,17);
+block(F2,15,0,1,19); block(F2,15,18,15,1); block(F2,18,18,2,1,0);
+block(F2,15,24,15,1); block(F2,18,24,2,1,0); block(F2,15,24,1,18);
+block(F2,27,1,2,17); block(F2,27,25,2,16); block(F2,16,34,2,7);
+block(F2,16,3,2,5); block(F2,16,26,2,5);
+block(F2,1,37,2,3); block(F2,4,40,5,1); block(F2,13,19,1,1);
 
-function loadSavedQueues() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(QUEUE_STORE_KEY) || "{}");
-    pcStates.forEach(p => {
-      if (raw[p.id] && raw[p.id].user) {
-        p.queueUser = String(raw[p.id].user);
-        p.holdEnd = typeof raw[p.id].holdEnd === "number" ? raw[p.id].holdEnd : null;
-      }
-    });
-  } catch (e) {}
+const STAIRS = { f1:{x:17,y:6}, f2:{x:5,y:18} };
+const PAY = {x:12,y:36}, POST = {x:12,y:39};
+const QUEUE = [[10,34],[10,33],[10,32],[10,31],[10,30],[10,29],[10,28],[10,27]];
+
+const pcs = {}, PCLIST = [];
+function seat(f,id,zone,x,y,face){
+  const p={id,zone,f:f.key,x,y,face,ex:face==="L"?x-1:x+1,busy:false,end:null,agent:null,_key:null,el:null};
+  pcs[id]=p; PCLIST.push(p); f.grid[y*f.w+x]=2;
+}
+seat(F1,"GR-05","reg",5,15,"L"); seat(F1,"GR-04","reg",5,21,"L"); seat(F1,"GR-03","reg",5,27,"L");
+seat(F1,"GR-02","reg",24,3,"L"); seat(F1,"GR-01","reg",24,9,"L");
+seat(F1,"GR-10","reg",21,15,"R"); seat(F1,"GR-09","reg",21,22,"R");
+seat(F1,"GR-15","reg",24,15,"L"); seat(F1,"GR-14","reg",24,22,"L");
+seat(F1,"GR-08","reg",21,28,"R"); seat(F1,"GR-07","reg",21,35,"R");
+seat(F1,"GR-13","reg",24,28,"L"); seat(F1,"GR-12","reg",24,35,"L");
+seat(F2,"VIP-10","vip",26,3,"R"); seat(F2,"VIP-08","vip",26,7,"R"); seat(F2,"VIP-07","vip",26,11,"R"); seat(F2,"VIP-06","vip",26,15,"R");
+seat(F2,"VIP-05","vip",26,27,"R"); seat(F2,"VIP-09","vip",26,31,"R"); seat(F2,"VIP-04","vip",26,35,"R"); seat(F2,"VIP-03","vip",26,39,"R");
+seat(F2,"VIP-02","vip",18,36,"L"); seat(F2,"VIP-01","vip",18,39,"L");
+
+/* ===================== JALUR (BFS) ===================== */
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+function findPath(f,sx,sy,tx,ty){
+  const W=f.w, N=W*f.h, prev=new Int32Array(N).fill(-1), q=new Int32Array(N);
+  const s=sy*W+sx, g=ty*W+tx; let h=0,t=0; prev[s]=s; q[t++]=s;
+  while(h<t){ const c=q[h++]; if(c===g) break; const cx=c%W, cy=(c/W)|0;
+    for(const [dx,dy] of DIRS){ const nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>=W||ny>=f.h) continue; const n=ny*W+nx;
+      if(prev[n]!==-1) continue; if(f.grid[n]!==0&&n!==g) continue; prev[n]=c; q[t++]=n; } }
+  if(prev[g]===-1) return null;
+  const path=[]; let c=g; while(c!==s){ path.push([c%W,(c/W)|0]); c=prev[c]; } return path.reverse();
 }
 
-function saveQueues() {
-  try {
-    const map = {};
-    pcStates.forEach(p => {
-      if (p.queueUser) map[p.id] = { user: p.queueUser, holdEnd: p.holdEnd || null };
-    });
-    localStorage.setItem(QUEUE_STORE_KEY, JSON.stringify(map));
-  } catch (e) {}
+/* ===================== ORANG ===================== */
+const SKIN=["#f3cba5","#e2ac7f","#c98e5e","#a8714a","#8a5b38"];
+const SHIRT=["#e0475b","#3b82f6","#22a06b","#f59e0b","#8b5cf6","#ec4899","#14b8a6","#f97316","#e5e7eb","#111827","#64748b","#0ea5e9"];
+const HAIR=["#1d140e","#3a281a","#0f0f10","#59391f","#2a2a38"];
+const PANTS=["#1f2937","#334155","#1e3a8a","#3f3f46"];
+const HS=["#ef4444","#22d3ee","#a3e635","#f472b6","#facc15"];
+function look(){ return {skin:pick(SKIN),shirt:pick(SHIRT),hair:pick(HAIR),pants:pick(PANTS),hs:Math.random()<.6?pick(HS):null,cap:null}; }
+const ANG={R:0,D:Math.PI/2,L:Math.PI,U:-Math.PI/2};
+
+let agents=[], AID=0, queue=[];
+function mkAgent(o){ const a=Object.assign({id:++AID,f:"f1",x:0,y:0,dir:"D",tasks:[],speed:3.2,step:0,alpha:1,look:look(),kind:"cust",pc:null,zone:"reg",bubble:null,sit:null,moving:false,dead:false,hop:0},o); a.ang=ANG[a.dir]; agents.push(a); return a; }
+function say(a,s,d=2.4){ a.bubble={s,t:d}; }
+
+function updAgent(a,dt){
+  if(a.bubble){ a.bubble.t-=dt; if(a.bubble.t<=0) a.bubble=null; }
+  if(a.hop>0) a.hop=Math.max(0,a.hop-dt);
+  let d=ANG[a.dir]-a.ang; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; a.ang+=d*Math.min(1,dt*14);
+  const k=a.tasks[0];
+  if(!k){ if(a.mine&&myQ&&!a.bubble) say(a,(myQ.type==="book"?"Booking ":"Antre ")+myQ.id,1e9); return; }
+  switch(k.t){
+    case "go": {
+      if(a.f!==k.f){ const s=STAIRS[a.f]; a.tasks.unshift({t:"go",f:a.f,x:s.x,y:s.y},{t:"stairs",to:k.f}); return; }
+      if(!k.path){ a.x=Math.round(a.x); a.y=Math.round(a.y); k.path=findPath(FL[a.f],a.x,a.y,k.x,k.y)||[[k.x,k.y]]; }
+      if(!k.path.length){ a.tasks.shift(); return; }
+      const [nx,ny]=k.path[0], dx=nx-a.x, dy=ny-a.y, dd=Math.hypot(dx,dy), s=a.speed*dt;
+      if(dd>0.01) a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"R":"L"):(dy>0?"D":"U");
+      if(dd<=s){ a.x=nx; a.y=ny; k.path.shift(); if(!k.path.length) a.tasks.shift(); } else { a.x+=dx/dd*s; a.y+=dy/dd*s; }
+      a.moving=true; a.step+=dt*a.speed; break; }
+    case "wait": k.d-=dt; if(k.d<=0) a.tasks.shift(); break;
+    case "stairs": {
+      k.p=(k.p||0)+dt;
+      if(!k.sw&&k.p>=0.4){ k.sw=true; a.f=k.to; const s=STAIRS[k.to]; a.x=s.x; a.y=s.y; a.dir=k.to==="f2"?"D":"R"; a.ang=ANG[a.dir]; }
+      a.alpha=k.p<0.4?1-k.p/0.4:Math.min(1,(k.p-0.4)/0.4);
+      if(k.p>=0.8){ a.alpha=1; a.tasks.shift(); } break; }
+    case "sit": { const p=k.pc; if(p.agent===a){ a.sit=p; a.x=p.x; a.y=p.y; a.dir=p.face; a.ang=ANG[p.face]; if(a.mine){ a.mine=false; a.bubble=null; a.hop=0.6; say(a,"Yes, giliranku!",2.4);} } a.tasks.shift(); break; }
+    case "face": a.dir=k.d; a.tasks.shift(); break;
+    case "say": say(a,k.s,k.d); a.tasks.shift(); break;
+    case "hop": a.hop=0.6; a.tasks.shift(); break;
+    case "call": a.tasks.shift(); k.fn(a); break;
+    case "vanish": k.p=(k.p||0)+dt; a.alpha=Math.max(0,1-k.p/0.4); if(k.p>=0.4) a.dead=true; break;
+  }
+}
+function standCell(p){ return p.face==="L"?[p.x+1,p.y]:[p.x-1,p.y]; }
+function exitTasks(){ const side=Math.random()<.5?0:29; return [{t:"go",f:"f1",x:4,y:42},{t:"go",f:"f1",x:side,y:43},{t:"vanish"}]; }
+function spawnOutside(o){ const side=Math.random()<.5?0:29; return mkAgent(Object.assign({f:"f1",x:side,y:43,dir:side?"L":"R"},o)); }
+
+const PAYTALK=["Main 2 jam, Bang","Paket malam ya","Isi billing 3 jam","Login member, Bang","Paket 5 jam dong"];
+const BYE=["GG!","Pulang dulu","Mantap, besok lagi","Menang terus!","Udahan dulu"];
+
+function arriveTo(p){
+  const a=spawnOutside({zone:p.zone}); a.pc=p; p.agent=a;
+  a.tasks.push({t:"go",f:"f1",x:PAY.x,y:PAY.y},{t:"face",d:"D"},{t:"say",s:pick(PAYTALK),d:1.6},{t:"wait",d:1.4});
+  toSeatTasks(a,p);
+}
+function toSeatTasks(a,p){ a.tasks.push({t:"go",f:p.f,x:p.x,y:p.y},{t:"sit",pc:p}); }
+function seatNow(p){ const a=mkAgent({f:p.f,x:p.x,y:p.y,zone:p.zone,pc:p,dir:p.face}); p.agent=a; a.sit=p; a.step=Math.random()*10; }
+function leave(p){
+  const a=p.agent; p.agent=null; if(!a) return;
+  a.sit=null; a.pc=null; a.mine=false; a.tasks=[]; a.x=Math.round(a.x); a.y=Math.round(a.y);
+  if(a.f===p.f&&a.x===p.x&&a.y===p.y){ let [sx,sy]=standCell(p); if(mineAgent&&!mineAgent.dead&&mineAgent.x===sx&&mineAgent.y===sy) sy+=(sy>2?-1:1); a.tasks.push({t:"go",f:p.f,x:sx,y:sy}); }
+  a.tasks.push({t:"say",s:pick(BYE),d:1.8},...exitTasks());
 }
 
-function fmtSisa(ms) {
-  const m = Math.ceil(ms / 60000);
-  if (m <= 0) return "Habis";
-  const j = Math.floor(m / 60), r = m % 60;
-  return j > 0 ? `${j}j ${String(r).padStart(2, "0")}m` : `${m} mnt`;
+/* Antrean di kasir (simulasi) */
+function placeQueue(){ queue.forEach((a,i)=>{ const [qx,qy]=QUEUE[Math.min(i,QUEUE.length-1)]; a.tasks=[{t:"go",f:"f1",x:qx,y:qy},{t:"face",d:"D"}]; }); }
+function freeFor(zone){ return PCLIST.find(q=>!q.busy&&!q.agent&&q.zone===zone&&!(myQ&&myQ.id===q.id)); }
+function serveQueue(){
+  for(let i=0;i<queue.length;i++){ const a=queue[i], p=freeFor(a.zone); if(!p) continue;
+    queue.splice(i,1); i--; simTake(p,a); a.tasks=[{t:"hop"},{t:"say",s:"Akhirnya dapat "+p.id+"!",d:1.8}]; toSeatTasks(a,p); }
+  placeQueue();
 }
 
-function fmtHoldCountdown(ms) {
-  const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+/* Operator */
+let staff=null;
+function makeStaff(){ staff=mkAgent({kind:"staff",f:"f1",x:POST.x,y:POST.y,dir:"U",speed:2.8}); staff.look={skin:"#e2ac7f",shirt:"#e85d3a",hair:"#1a1a1a",pants:"#1f2937",hs:null,cap:"#e85d3a"}; }
+const ORDER=["Indomie telor","Kopi susu","Es teh manis","Pop mie","Nutrisari"];
+function deliver(){
+  if(!staff||staff.tasks.length) return;
+  const seated=PCLIST.filter(p=>p.agent&&p.agent.sit===p&&!(myQ&&myQ.id===p.id));
+  if(!seated.length) return;
+  const p=pick(seated), [sx,sy]=standCell(p);
+  staff.tasks=[{t:"call",fn:a=>{a.carry=true;}},{t:"say",s:pick(ORDER)+" buat "+p.id,d:1.6},{t:"go",f:p.f,x:sx,y:sy},{t:"face",d:p.face==="L"?"L":"R"},
+    {t:"call",fn:a=>{a.carry=false; if(p.agent&&p.agent.sit===p) say(p.agent,"Makasih, Bang!",1.6);}},{t:"wait",d:1.4},{t:"go",f:"f1",x:POST.x,y:POST.y},{t:"face",d:"U"}];
 }
+function passerby(){ const L=Math.random()<.5; const a=mkAgent({kind:"walker",f:"f1",x:L?0:29,y:43,dir:L?"R":"L",speed:rnd(2,3)}); a.tasks=[{t:"go",f:"f1",x:L?29:0,y:43},{t:"vanish"}]; }
 
-// ============================================================================
-// THREE.JS 3D SCENE, FURNITURE & NPC ANIMATION
-// ============================================================================
-let scene, camera, renderer, controls, raycaster, mouse;
-const pcMeshes = {};
-const pickTargets = [];
-const npcs = [];
-const queueNpcs = {};
-let operatorNpc = null;
+/* ===================== ANTREAN / BOOKING SAYA ===================== */
+let myQ=null, mineAgent=null;
+try{ const s=JSON.parse(localStorage.getItem("gr_myq")||"null"); if(s&&Date.now()-s.t<ANTRE_KEDALUWARSA*60000&&pcs[s.id]) myQ=s; }catch(e){}
+function saveQ(){ try{ myQ?localStorage.setItem("gr_myq",JSON.stringify(myQ)):localStorage.removeItem("gr_myq"); }catch(e){} }
+function mineAlive(){ return mineAgent&&!mineAgent.dead&&mineAgent.mine; }
+function spawnMine(){
+  if(!myQ) return; const p=pcs[myQ.id]; if(!p) return;
+  if(mineAlive()) mineAgent.tasks=[];
+  else { mineAgent=spawnOutside({kind:"cust",zone:p.zone}); mineAgent.mine=true; mineAgent.look.shirt="#facc15"; mineAgent.look.hs=null; }
+  const [sx,sy]=standCell(p); mineAgent.bubble=null;
+  mineAgent.tasks.push({t:"say",s:myQ.type==="book"?"Otw "+p.id+"!":"Ikut antre "+p.id,d:2},{t:"go",f:p.f,x:sx,y:sy},{t:"face",d:p.face==="L"?"L":"R"},{t:"hop"});
+}
+function setMyQ(p,type,user){
+  if(mineAlive()&&myQ&&myQ.id!==p.id){ mineAgent.mine=false; mineAgent.bubble=null; mineAgent.tasks=[{t:"say",s:"Pindah antrean",d:1.2},...exitTasks()]; mineAgent=null; }
+  myQ={id:p.id,type,user,t:Date.now()}; saveQ(); spawnMine();
+  if(mode==="sim"){
+    if(type==="book") setTimeout(()=>{ if(myQ&&myQ.id===p.id&&!p.busy&&mineAlive()){ simTake(p,mineAgent); mineAgent.tasks=[{t:"say",s:"Dikonfirmasi operator!",d:1.6}]; toSeatTasks(mineAgent,p); myQ=null; saveQ(); toast(`Booking ${p.id} dikonfirmasi (simulasi).`); celebrate(p); refreshUI(); } },9000);
+    else if(p.end) p.end=Math.min(p.end, now()+(fast?3:0.25)*60000);
+  }
+  refreshUI();
+}
+function clearMyQ(walkAway){
+  if(walkAway&&mineAlive()){ mineAgent.mine=false; mineAgent.bubble=null; mineAgent.tasks=[{t:"say",s:"Nggak jadi deh",d:1.4},...exitTasks()]; }
+  myQ=null; saveQ(); refreshUI();
+}
+function mineTakes(p){
+  if(!mineAlive()) return false;
+  p.agent=mineAgent; mineAgent.pc=p; mineAgent.tasks=[{t:"hop"}]; toSeatTasks(mineAgent,p); celebrate(p); return true;
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),5000); }
 
-const camAnim = {
-  active: false,
-  desiredPos: new THREE.Vector3(0, 29, 27),
-  desiredTarget: new THREE.Vector3(0, 0, 1),
-  pointerDownX: 0,
-  pointerDownY: 0
-};
-
-function setCameraPreset(preset) {
-  document.querySelectorAll(".cam-btn").forEach(btn => {
-    const active = btn.dataset.cam === preset;
-    btn.classList.toggle("bg-white", active);
-    btn.classList.toggle("dark:bg-slate-700", active);
-    btn.classList.toggle("text-slate-900", active);
-    btn.classList.toggle("dark:text-white", active);
-    btn.classList.toggle("shadow-sm", active);
+/* ===================== DATA & MODE ===================== */
+let mode=MODE_AWAL, simNow=Date.now(), fast=false, hb=0, es=null, pollT=null, firstData=true;
+const now=()=>mode==="sim"?simNow:Date.now();
+function resetWorld(){ agents=[]; queue=[]; staff=null; mineAgent=null; PCLIST.forEach(p=>{p.busy=false;p.end=null;p.agent=null;p._key=null;}); makeStaff(); firstData=true; hideInfo(); }
+function setMode(m){
+  mode=m; $("modeSel").value=m;
+  if(es){es.close();es=null;} if(pollT){clearInterval(pollT);pollT=null;}
+  resetWorld(); simNow=Date.now(); hb=0; document.body.classList.remove("is-stale");
+  const live=m!=="sim";
+  $("simBtns").hidden=live; $("chipQ").hidden=live;
+  $("modeBadge").textContent=m==="sim"?"Simulasi":(m==="live"?"Live":"Lokal"); $("modeBadge").classList.toggle("live",live);
+  $("simNote").textContent=live?"Menampilkan data asli. Orang di denah adalah gambaran, bukan pelanggan sebenarnya.":"Mode simulasi memakai data contoh supaya animasinya terlihat.";
+  if(m==="sim"){ $("upd").textContent="Data contoh, bukan data asli"; simInit(); }
+  else if(m==="live") connectFirebase(); else connectLocal();
+  if(myQ) spawnMine();
+  refreshUI();
+}
+/* --- Simulasi --- */
+function simTake(p,a){ p.busy=true; p.end=now()+Math.round(rnd(25,300))*60000; p.agent=a; a.pc=p; }
+function simInit(){ PCLIST.forEach(p=>{ if(myQ&&myQ.id===p.id&&myQ.type==="book") return; if(Math.random()<(p.zone==="reg"?0.75:0.6)){ p.busy=true; p.end=now()+Math.round(rnd(4,280))*60000; seatNow(p); } }); }
+function simArrive(zone){
+  if(queue.length>=QUEUE.length) return;
+  const a=spawnOutside({zone});
+  a.tasks.push({t:"go",f:"f1",x:PAY.x,y:PAY.y},{t:"face",d:"D"},{t:"say",s:zone==="vip"?"Ada VIP kosong, Bang?":pick(PAYTALK),d:1.6},{t:"wait",d:1.5},{t:"call",fn:simDecide});
+}
+function simDecide(a){
+  if(mode!=="sim") return;
+  const p=freeFor(a.zone);
+  if(p){ simTake(p,a); say(a,"Oke, "+p.id,1.4); toSeatTasks(a,p); }
+  else { say(a,"Yah, penuh. Antre deh",2); queue.push(a); placeQueue(); }
+  refreshUI();
+}
+function simEnd(p){
+  if(!p){ const busy=PCLIST.filter(q=>q.busy&&q.agent&&q.agent.sit===q); if(!busy.length) return; p=pick(busy); }
+  p.busy=false; p.end=null; leave(p);
+  if(myQ&&myQ.id===p.id&&myQ.type==="antre"&&mineTakes(p)){ simTake(p,mineAgent); toast(`Giliran kamu! ${p.id} sudah kosong (simulasi).`); myQ=null; saveQ(); }
+  serveQueue(); refreshUI();
+}
+let evtT=6, walkT=4, staffT=15;
+function simTick(dt){
+  PCLIST.forEach(p=>{ if(p.busy&&p.end&&p.end<=now()&&p.agent&&p.agent.sit===p) simEnd(p); });
+  evtT-=dt;
+  if(evtT<=0){ evtT=rnd(5,10); const n=PCLIST.filter(p=>p.busy).length; if(Math.random()<0.55||n<6) simArrive(Math.random()<.72?"reg":"vip"); else simEnd(); }
+}
+/* --- Live --- */
+function applyData(list){
+  if(!Array.isArray(list)) return;
+  list.forEach(d=>{
+    const p=pcs[ALIAS[d.id]||d.id]; if(!p) return;
+    const was=p.busy; p.busy=!!d.busy;
+    const key=d.sisa+"|"+d.end;
+    if(p._key!==key){ p._key=key; p.end=typeof d.end==="number"?d.end:typeof d.sisa==="number"?Date.now()+d.sisa*60000:null; }
+    if(!p.busy){ p.end=null; p._key=null; }
+    if(firstData){ if(p.busy) seatNow(p); }
+    else if(was!==p.busy){
+      if(p.busy){ if(myQ&&myQ.id===p.id&&mineTakes(p)){ myQ=null; saveQ(); } else if(!p.agent) arriveTo(p); }
+      else { leave(p); if(myQ&&myQ.id===p.id&&myQ.type==="antre"){ toast(`${p.id} sudah kosong! Segera hubungi operator.`); if(mineAlive()){ mineAgent.hop=0.6; say(mineAgent,"Giliranku!",3);} } }
+    }
   });
+  firstData=false; refreshUI();
+}
+function connectFirebase(){
+  $("upd").textContent="Menghubungkan...";
+  try{ es=new EventSource(FIREBASE_URL.replace(/\/$/,"")+"/status.json"); }catch(e){ $("upd").textContent="Tidak bisa terhubung ke Firebase"; return; }
+  const on=e=>{ try{ const m=JSON.parse(e.data);
+    if(m.path==="/"){ if(m.data){ if(typeof m.data.hb==="number") hb=m.data.hb; applyData(m.data.pcs); } }
+    else if(m.path==="/hb") hb=m.data; else if(m.path==="/pcs") applyData(m.data);
+  }catch(err){} };
+  es.addEventListener("put",on); es.addEventListener("patch",on);
+  es.onerror=()=>{ if(!hb) $("upd").textContent="Tidak bisa terhubung ke Firebase"; };
+}
+function connectLocal(){
+  $("upd").textContent="Menghubungkan ke server...";
+  const go=()=>fetch("/status",{cache:"no-store"}).then(r=>r.json()).then(j=>{hb=Date.now();applyData(j.pcs);}).catch(()=>{ if(!hb) $("upd").textContent="Server /status tidak ditemukan (buka dari alamat server warnet)"; });
+  go(); pollT=setInterval(go,2000);
+}
 
-  if (preset === "f1") {
-    camAnim.desiredTarget.set(-10.5, 0, 1.0);
-    camAnim.desiredPos.set(-10.5, 22, 18.5);
-  } else if (preset === "f2") {
-    camAnim.desiredTarget.set(10.5, 0, 1.0);
-    camAnim.desiredPos.set(10.5, 22, 18.5);
+/* ===================== KANVAS & ZOOM ===================== */
+const CV={f1:$("cv-f1"),f2:$("cv-f2")}, CTX={f1:CV.f1.getContext("2d"),f2:CV.f2.getContext("2d")};
+const SC={f1:16,f2:16}, STATIC={}, Z={f1:1,f2:1};
+const ZOOMS=[1,1.35,1.7,2.1,2.6];
+function sizeCanvas(k){
+  const f=FL[k], cv=CV[k], cssW=cv.parentElement.clientWidth; if(!cssW) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2600/cssW,3);
+  const W=Math.round(cssW*dpr), H=Math.round(W*f.h/f.w);
+  if(cv.width===W&&cv.height===H&&STATIC[k]) return;
+  cv.width=W; cv.height=H; SC[k]=W/f.w; STATIC[k]=buildStatic(k);
+}
+function setZoom(k,z){
+  const vp=$("vp-"+k), st=$("st-"+k);
+  const cx=(vp.scrollLeft+vp.clientWidth/2)/Math.max(1,st.clientWidth), cy=(vp.scrollTop+vp.clientHeight/2)/Math.max(1,st.clientHeight);
+  Z[k]=z; st.style.setProperty("--z",z); sizeCanvas(k);
+  vp.scrollLeft=cx*st.clientWidth-vp.clientWidth/2; vp.scrollTop=cy*st.clientHeight-vp.clientHeight/2;
+}
+document.querySelectorAll(".zoom button").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.k, i=ZOOMS.indexOf(Z[k]), ni=Math.max(0,Math.min(ZOOMS.length-1,(i<0?0:i)+(+b.dataset.z)));
+  setZoom(k,ZOOMS[ni]);
+}));
+new ResizeObserver(()=>{ sizeCanvas("f1"); sizeCanvas("f2"); }).observe(document.body);
+
+/* ===================== GAMBAR STATIS (satuan: petak) ===================== */
+let SC_cur=16;
+function grid(c,x,y,w,h,base,line){ rect(c,x,y,w,h,base); c.strokeStyle=line; c.lineWidth=0.03; c.beginPath(); for(let i=x;i<=x+w;i++){c.moveTo(i,y);c.lineTo(i,y+h);} for(let j=y;j<=y+h;j++){c.moveTo(x,j);c.lineTo(x+w,j);} c.stroke(); }
+function wall(c,x,y,w,h){ rect(c,x,y,w,h,"#3a4556"); rect(c,x,y,w,Math.min(h,0.18),"#4b5870"); }
+function desk(c,x,y,w,h){
+  c.save(); c.shadowColor="rgba(0,0,0,.28)"; c.shadowBlur=SC_cur*0.35; c.shadowOffsetY=SC_cur*0.1;
+  rr(c,x+0.04,y+0.04,w-0.08,h-0.08,0.18,"#b8875a"); c.restore();
+  rr(c,x+0.12,y+0.12,w-0.24,h-0.24,0.12,"#c99a6c");
+  c.strokeStyle="rgba(120,80,40,.25)"; c.lineWidth=0.03; for(let j=y+0.6;j<y+h-0.3;j+=0.9){ c.beginPath(); c.moveTo(x+0.25,j); c.lineTo(x+w-0.25,j); c.stroke(); }
+}
+function plant(c,x,y){ rr(c,x+0.22,y+0.5,0.56,0.42,0.1,"#9c5530"); ell(c,x+0.5,y+0.42,0.36,0.32,"#2f9a4c"); ell(c,x+0.35,y+0.32,0.2,0.18,"#45b862"); ell(c,x+0.64,y+0.3,0.18,0.16,"#3aa857"); }
+function sofa(c,x,y,w,h){ rr(c,x+0.05,y+0.05,w-0.1,h-0.1,0.3,"#6d2234"); rr(c,x+0.45,y+0.4,w-0.65,h-0.8,0.2,"#8d2f45"); c.fillStyle="rgba(0,0,0,.18)"; for(let j=1;j<3;j++) c.fillRect(x+0.5,y+0.4+(h-0.8)*j/3,w-0.75,0.04); }
+function txt(c,s,x,y,size,col){ const k=SC_cur; c.save(); c.setTransform(1,0,0,1,0,0); c.font=`800 ${size*k}px "Plus Jakarta Sans",sans-serif`; c.fillStyle=col; c.textAlign="center"; c.textBaseline="middle"; c.fillText(s,x*k,y*k); c.restore(); }
+function buildStatic(k){
+  const cv=document.createElement("canvas"); cv.width=CV[k].width; cv.height=CV[k].height;
+  const c=cv.getContext("2d"); SC_cur=SC[k]; c.setTransform(SC_cur,0,0,SC_cur,0,0);
+  if(k==="f1") staticF1(c); else staticF2(c);
+  return cv;
+}
+function staticF1(c){
+  grid(c,0,42,30,2,"#c3c7cd","rgba(0,0,0,.08)"); rect(c,0,43.82,30,0.18,"#8e949b");
+  grid(c,1,1,28,40,"#f1ebe1","rgba(120,100,70,.10)");
+  for(let j=27;j<35;j++){ ell(c,9.6,j+0.5,0.1,0.1,"#c7a24a"); ell(c,11.4,j+0.5,0.1,0.1,"#c7a24a"); }
+  c.strokeStyle="#e0b23c"; c.lineWidth=0.07; c.beginPath(); c.moveTo(9.6,27.5); c.lineTo(9.6,34.5); c.moveTo(11.4,27.5); c.lineTo(11.4,34.5); c.stroke();
+  wall(c,0,0,30,1); wall(c,0,0,1,41); wall(c,29,0,1,41); wall(c,0,41,3,1); wall(c,7,41,23,1);
+  rr(c,19.6,0.15,8.8,0.7,0.15,"#121821"); txt(c,"GR NET • 24 JAM",24,0.52,0.42,"#5ef2ff");
+  rect(c,3,41,4,1,"#bfe6f2"); rect(c,3,41,4,0.12,"#2f3a4b"); rect(c,3,41.88,4,0.12,"#2f3a4b"); rect(c,4.96,41,0.08,1,"#2f3a4b");
+  rr(c,3.3,40.15,3.4,0.75,0.15,"#8a4b3a"); rr(c,3.45,40.28,3.1,0.5,0.1,"#a35a46");
+  grid(c,1,1,16,2.75,"#d4ebf5","rgba(60,120,160,.15)");
+  wall(c,0,0,17,0.25); rect(c,0,3.75,13,0.25,"#3a4556"); rect(c,15,3.75,2,0.25,"#3a4556"); rect(c,16.75,0,0.25,4,"#3a4556");
+  c.strokeStyle="rgba(122,75,37,.6)"; c.lineWidth=0.06; c.beginPath(); c.moveTo(13,3.9); c.lineTo(13,2.3); c.stroke();
+  rr(c,2,1.25,0.9,1.3,0.4,"#ffffff"); ell(c,2.45,2.05,0.3,0.36,"#dde6ee"); rr(c,2,1.15,0.9,0.35,0.12,"#eef2f6");
+  rr(c,4.3,1.15,1.2,0.8,0.25,"#ffffff"); ell(c,4.9,1.55,0.35,0.22,"#cfe0ec");
+  rr(c,6.3,1.15,1.2,0.8,0.25,"#ffffff"); ell(c,6.9,1.55,0.35,0.22,"#cfe0ec");
+  rect(c,1,5,16,4,"#a77d56");
+  for(let i=1;i<17;i++){ rect(c,i,5,0.12,4,"#7d5a3b"); rect(c,i+0.12,5,0.25,4,"#bf9468"); }
+  rect(c,1,5,16,0.18,"#3b2b1d"); rect(c,1,8.82,16,0.18,"#3b2b1d"); wall(c,0,4.75,17,0.25); wall(c,0,9,17,0.25);
+  c.fillStyle="rgba(255,255,255,.55)"; for(let i=0;i<3;i++){ const x=4+i*1.1; c.beginPath(); c.moveTo(x,6.2); c.lineTo(x-0.6,7); c.lineTo(x,7.8); c.lineTo(x+0.25,7.8); c.lineTo(x-0.35,7); c.lineTo(x+0.25,6.2); c.fill(); }
+  desk(c,3,13,2,18); desk(c,22,1,2,11); desk(c,22,13,2,12); desk(c,22,26,2,12);
+  c.save(); c.shadowColor="rgba(0,0,0,.3)"; c.shadowBlur=SC_cur*0.4; rr(c,8,37,9,2,0.25,"#5a3e2c"); c.restore();
+  rr(c,8.15,37.15,8.7,1.7,0.18,"#6f4e38");
+  rr(c,9.1,37.3,1.6,0.3,0.06,"#1b1f27"); rr(c,9.7,37.6,0.4,0.25,0.05,"#2a2f38");
+  rr(c,14.1,37.35,1.1,0.9,0.12,"#2b2f36"); rr(c,14.25,37.5,0.8,0.3,0.05,"#7ee0a0");
+  rr(c,11.6,37.4,0.6,0.5,0.08,"#f2c94c"); rr(c,12.3,37.45,0.5,0.45,0.08,"#e86452"); rr(c,12.9,37.5,0.5,0.4,0.08,"#5ab0e0");
+  rr(c,18.05,39.05,1.9,1.9,0.15,"#e8edf2"); rr(c,18.2,39.2,1.6,1.5,0.1,"#a7d8ef");
+  for(let j=0;j<3;j++) for(let i=0;i<5;i++) rr(c,18.3+i*0.3,39.3+j*0.45,0.2,0.35,0.05,["#e33","#2a7","#fb3","#38f","#f6a"][(i+j)%5]);
+  plant(c,1,39); plant(c,28,40); plant(c,18,1);
+}
+function staticF2(c){
+  grid(c,1,1,28,40,"#e3e6eb","rgba(80,90,110,.10)");
+  rect(c,16,1,13,17,"#24524f"); rect(c,16,25,13,16,"#2f2b5c");
+  c.fillStyle="rgba(255,255,255,.05)"; for(let j=1;j<18;j++) for(let i=16;i<29;i++) if((i+j)%2===0) c.fillRect(i,j,1,1);
+  for(let j=25;j<41;j++) for(let i=16;i<29;i++) if((i+j)%2===0) c.fillRect(i,j,1,1);
+  rr(c,3,27,8,7,0.4,"#a8754e"); rr(c,3.3,27.3,7.4,6.4,0.3,"#c08b60"); c.strokeStyle="rgba(120,70,40,.35)"; c.lineWidth=0.06; c.strokeRect(3.7,27.7,6.6,5.6);
+  wall(c,0,0,30,1); wall(c,0,0,1,42); wall(c,29,0,1,42); wall(c,0,41,30,1);
+  wall(c,15,0,1,18); wall(c,15,18,3,1); wall(c,20,18,10,1); wall(c,15,24,3,1); wall(c,20,24,10,1); wall(c,15,25,1,16);
+  for(const y of [18,24]){ rect(c,18,y,2,1,"#d2b98d"); rect(c,17.85,y,0.15,1,"#222b38"); rect(c,20,y,0.15,1,"#222b38"); }
+  rect(c,1,1,8,17,"#a77d56");
+  for(let j=1;j<18;j++){ rect(c,1,j,8,0.12,"#7d5a3b"); rect(c,1,j+0.12,8,0.25,"#bf9468"); }
+  rect(c,1,1,0.18,17,"#3b2b1d"); rect(c,8.82,1,0.18,17,"#3b2b1d");
+  c.fillStyle="rgba(255,255,255,.55)"; for(let i=0;i<3;i++){ const y=12+i*1.1; c.beginPath(); c.moveTo(4.2,y); c.lineTo(5,y+0.6); c.lineTo(5.8,y); c.lineTo(5.8,y+0.25); c.lineTo(5,y+0.85); c.lineTo(4.2,y+0.25); c.fill(); }
+  rr(c,21,0.15,2.6,0.6,0.12,"#f2f5f8"); rr(c,21,24.15,2.6,0.6,0.12,"#f2f5f8");
+  desk(c,27,1,2,17); desk(c,27,25,2,16); desk(c,16,34,2,7);
+  sofa(c,16,3,2,5); sofa(c,16,26,2,5);
+  rr(c,1.05,37.05,1.9,2.9,0.15,"#c62f3a"); rr(c,1.25,37.3,1.2,2.3,0.08,"#1d2a3a");
+  for(let j=0;j<5;j++) for(let i=0;i<3;i++) rr(c,1.35+i*0.36,37.42+j*0.42,0.26,0.3,0.05,["#fb3","#3cf","#f55","#7e5"][(i+j)%4]);
+  rr(c,4.05,40.1,4.9,0.8,0.2,"#7a5638"); rr(c,4.2,40.2,4.6,0.5,0.15,"#936a48");
+  plant(c,13,19);
+}
+
+/* ===================== GAMBAR DINAMIS ===================== */
+const GAME=[["#38bdf8","#22c55e","#facc15"],["#ef4444","#f97316","#fde047"],["#a78bfa","#22d3ee","#f0abfc"],["#4ade80","#16a34a","#bbf7d0"]];
+function drawPC(c,p,t){
+  const L=p.face==="L", seated=p.agent&&p.agent.sit===p, y=p.y;
+  const X=(dx,w)=>L?p.ex+dx:p.ex+1-dx-w;
+  if(!p.busy){ const a=0.25+0.15*Math.sin(t*3+p.y); c.fillStyle=`rgba(47,212,122,${a})`; c.beginPath(); c.arc(p.x+0.5,y+0.5,0.62,0,Math.PI*2); c.fill(); }
+  if(myQ&&myQ.id===p.id){ c.strokeStyle=`rgba(250,204,21,${0.6+0.4*Math.sin(t*5)})`; c.lineWidth=0.09; c.beginPath(); c.roundRect(Math.min(p.x,p.ex)-0.05,y-0.1,2.1,1.2,0.25); c.stroke(); }
+  const pal=GAME[p.id.charCodeAt(p.id.length-1)%GAME.length], col=pal[((t*2+p.y)|0)%pal.length];
+  if(seated){
+    const sx=X(0.36,0), fx=L?p.ex+1.35:p.ex-0.35;
+    const g=c.createLinearGradient(sx,0,fx,0); g.addColorStop(0,col+"70"); g.addColorStop(1,col+"00");
+    c.fillStyle=g; c.beginPath(); c.moveTo(sx,y+0.05); c.lineTo(fx,y-0.25); c.lineTo(fx,y+1.25); c.lineTo(sx,y+0.95); c.fill();
+  }
+  rr(c,X(0.1,0.24),y+0.42,0.24,0.16,0.04,"#0e1116");
+  rr(c,X(0.2,0.16),y+0.04,0.16,0.92,0.05,"#1b1f27");
+  rr(c,X(0.33,0.06),y+0.08,0.06,0.84,0.02,seated?col:p.busy?"#4a7bd1":"#26354d");
+  if(!p.busy&&(t+p.y*0.37)%2<1.2) ell(c,X(0.27,0),y+0.97,0.035,0.035,"#3ddc84");
+  rr(c,X(0.55,0.24),y+0.22,0.24,0.56,0.05,"#d6dae0"); rr(c,X(0.57,0.2),y+0.25,0.2,0.5,0.03,"#bfc5cd");
+  ell(c,L?p.ex+0.68:p.ex+0.32,y+0.9,0.06,0.08,"#eef1f4");
+  const cx=p.x+0.5+(L?-0.08:0.08);
+  ell(c,cx,y+0.5,0.33,0.33,"#2c323d");
+  rr(c,L?p.x+0.76:p.x+0.08,y+0.12,0.16,0.76,0.07,"#1d212a");
+  rr(c,L?p.x+0.8:p.x+0.12,y+0.25,0.08,0.5,0.03,p.zone==="vip"?"#d4a72c":"#d03a3a");
+}
+function body(c,a,x,y,ang,k,o){
+  c.save(); c.translate(x,y); c.rotate(ang); c.globalAlpha=a.alpha;
+  const lift=a.hop>0?Math.abs(Math.sin((0.6-a.hop)/0.6*Math.PI*2))*0.14:0;
+  c.scale(1+lift,1+lift);
+  if(!o.seated){
+    ell(c,0,0,0.3,0.27,"rgba(0,0,0,.18)");
+    const sw=a.moving?Math.sin(a.step*Math.PI*1.6)*0.14:0;
+    ell(c,sw,-0.1,0.1,0.075,k.pants); ell(c,-sw,0.1,0.1,0.075,k.pants);
+    ell(c,-sw*0.8,-0.27,0.065,0.065,k.skin); ell(c,sw*0.8,0.27,0.065,0.065,k.skin);
   } else {
-    camAnim.desiredTarget.set(0, 0, 1.0);
-    camAnim.desiredPos.set(0, 29, 27);
+    const j=o.typing?0.035:0; c.strokeStyle=k.shirt; c.lineWidth=0.11; c.lineCap="round";
+    c.beginPath(); c.moveTo(0,-0.2); c.lineTo(0.36,-0.15+j); c.moveTo(0,0.2); c.lineTo(0.36,0.15-j); c.stroke();
+    ell(c,0.41,-0.15+j,0.06,0.06,k.skin); ell(c,0.41,0.15-j,0.06,0.06,k.skin);
   }
-  camAnim.active = true;
+  ell(c,0,0,0.18,0.3,k.shirt); ell(c,0.04,-0.1,0.08,0.12,"rgba(255,255,255,.18)");
+  if(k.cap){ ell(c,0,0,0.175,0.175,k.cap); ell(c,0.17,0,0.08,0.13,"#b8432a"); }
+  else { ell(c,0,0,0.175,0.175,k.hair); ell(c,0.1,0,0.075,0.12,k.skin); }
+  if(k.hs){ c.strokeStyle="#111"; c.lineWidth=0.05; c.beginPath(); c.moveTo(0,-0.18); c.quadraticCurveTo(-0.08,0,0,0.18); c.stroke(); ell(c,0.01,-0.19,0.06,0.075,"#111"); ell(c,0.01,0.19,0.06,0.075,"#111"); ell(c,0.01,-0.19,0.025,0.035,k.hs); }
+  if(a.carry){ ell(c,0.38,0,0.14,0.14,"#9aa3ad"); ell(c,0.38,0,0.06,0.06,"#fff"); ell(c,0.38,0,0.035,0.035,"#8b5a2b"); }
+  c.restore();
+}
+function drawAgent(c,a,t){
+  const x=a.x+0.5, y=a.y+0.5;
+  if(a.mine){ c.strokeStyle=`rgba(250,204,21,${0.55+0.45*Math.sin(t*6)})`; c.lineWidth=0.08; c.beginPath(); c.arc(x,y,0.42+0.05*Math.sin(t*6),0,Math.PI*2); c.stroke(); }
+  if(a.sit){ const p=a.sit; body(c,a,p.x+0.5+(p.face==="L"?-0.12:0.12),y,ANG[p.face],a.look,{seated:true,typing:((t*8+a.id)|0)%2}); }
+  else body(c,a,x,y,a.ang,a.look,{});
+}
+function bubble(c,a,s){
+  if(!a.bubble) return;
+  const fs=Math.max(11*(window.devicePixelRatio||1),0.42*s);
+  c.save(); c.setTransform(1,0,0,1,0,0);
+  c.font=`700 ${fs}px "Plus Jakarta Sans",sans-serif`;
+  const w=c.measureText(a.bubble.s).width+fs*1.1, h=fs*1.7;
+  const x=(a.x+0.5)*s, y=(a.y+0.5)*s-0.55*s;
+  const bx=Math.max(4,Math.min(x-w/2,c.canvas.width-w-4)), by=Math.max(4,y-h-fs*0.5);
+  c.globalAlpha=Math.min(1,a.bubble.t*3);
+  c.shadowColor="rgba(0,0,0,.3)"; c.shadowBlur=fs*0.5;
+  c.fillStyle=a.mine?"#facc15":"#ffffff"; c.beginPath(); c.roundRect(bx,by,w,h,h/2); c.fill();
+  c.shadowBlur=0; c.beginPath(); c.moveTo(x-fs*0.35,by+h-1); c.lineTo(x,by+h+fs*0.45); c.lineTo(x+fs*0.35,by+h-1); c.fill();
+  c.fillStyle="#141922"; c.textBaseline="middle"; c.fillText(a.bubble.s,bx+fs*0.55,by+h/2+1);
+  c.restore();
+}
+function drawFloor(f,t){
+  const k=f.key, c=CTX[k], s=SC[k]; if(!STATIC[k]) return;
+  c.setTransform(1,0,0,1,0,0); c.drawImage(STATIC[k],0,0);
+  c.setTransform(s,0,0,s,0,0);
+  if(k==="f2"){ for(let i=0;i<13;i++){ const h=(t*60+i*22)%360; c.fillStyle=`hsl(${h} 90% 60%)`; c.fillRect(16+i,17.86,1,0.14); c.fillRect(16+i,25,1,0.14); } }
+  if(k==="f1"){ const hr=new Date().getHours(); if(hr>=18||hr<6){ c.fillStyle="rgba(15,22,55,.35)"; c.fillRect(0,42,30,2); } }
+  PCLIST.forEach(p=>{ if(p.f===k) drawPC(c,p,t); });
+  const list=agents.filter(a=>a.f===k).sort((a,b)=>a.y-b.y);
+  list.forEach(a=>drawAgent(c,a,t));
+  [sel,hover].forEach(p=>{ if(!p||p.f!==k) return; c.strokeStyle=p===sel?`rgba(255,255,255,${0.7+0.3*Math.sin(t*6)})`:"rgba(255,255,255,.6)"; c.lineWidth=0.08; c.beginPath(); c.roundRect(Math.min(p.x,p.ex)-0.12,p.y-0.17,2.24,1.34,0.28); c.stroke(); });
+  list.forEach(a=>bubble(c,a,s));
 }
 
-function makeTileTexture(c1, c2, gridLines = true) {
-  const cvs = document.createElement("canvas");
-  cvs.width = 256; cvs.height = 256;
-  const ctx = cvs.getContext("2d");
-  ctx.fillStyle = c1;
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = c2;
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillRect(128, 128, 128, 128);
-  if (gridLines) {
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, 128, 128);
-    ctx.strokeRect(128, 0, 128, 128);
-    ctx.strokeRect(0, 128, 128, 128);
-    ctx.strokeRect(128, 128, 128, 128);
-  }
-  const tex = new THREE.CanvasTexture(cvs);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 13);
-  return tex;
-}
-
-function makeSignTexture(text, bg = "#1e293b", fg = "#f8fafc", border = "#475569") {
-  const cvs = document.createElement("canvas");
-  cvs.width = 512; cvs.height = 128;
-  const ctx = cvs.getContext("2d");
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  ctx.roundRect(8, 8, 496, 112, 24);
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = border;
-  ctx.stroke();
-
-  ctx.fillStyle = fg;
-  ctx.font = "bold 46px 'Chakra Petch', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 256, 66);
-
-  const tex = new THREE.CanvasTexture(cvs);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createFloorLabel(text, x, y, z, w = 4.6, h = 1.15, bg = "#1e293b", fg = "#f8fafc") {
-  const mat = new THREE.MeshBasicMaterial({
-    map: makeSignTexture(text, bg, fg, "rgba(255,255,255,0.28)"),
-    transparent: true
-  });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(x, y, z);
-  scene.add(mesh);
-}
-
-function addWall(x, y, z, w, h, d, color = 0x475569) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.65 })
-  );
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  scene.add(mesh);
-  return mesh;
-}
-
-function addPlant(x, z) {
-  const g = new THREE.Group();
-  const pot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.24, 0.45, 12),
-    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 })
-  );
-  pot.position.y = 0.225;
-  pot.castShadow = true;
-  g.add(pot);
-
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
-  const l1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), leafMat);
-  l1.position.y = 0.72;
-  l1.castShadow = true;
-  g.add(l1);
-
-  const l2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), leafMat);
-  l2.position.set(0.18, 1.0, -0.1);
-  l2.castShadow = true;
-  g.add(l2);
-
-  g.position.set(x, 0, z);
-  scene.add(g);
-}
-
-function addStairs(x, z, w, d, steps = 9, label = "TANGGA") {
-  const g = new THREE.Group();
-  const stepD = d / steps;
-  for (let i = 0; i < steps; i++) {
-    const h = 0.22 + i * 0.22;
-    const step = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, stepD * 0.94),
-      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x9a6434 : 0x855327, roughness: 0.75 })
-    );
-    step.position.set(0, h / 2, -d / 2 + stepD * (i + 0.5));
-    step.castShadow = true;
-    step.receiveShadow = true;
-    g.add(step);
-  }
-  g.position.set(x, 0, z);
-  scene.add(g);
-  createFloorLabel(label, x, 2.15, z, w * 0.85, 0.95, "#451a03", "#fde68a");
-}
-
-function buildArchitecture() {
-  // Lantai 1 · Reguler (X: -19 s.d. -2)
-  const f1Floor = new THREE.Mesh(
-    new THREE.BoxGeometry(17, 0.4, 27),
-    new THREE.MeshStandardMaterial({ map: makeTileTexture("#dfd9ce", "#d3ccc0"), roughness: 0.8 })
-  );
-  f1Floor.position.set(-10.5, -0.2, 0.5);
-  f1Floor.receiveShadow = true;
-  scene.add(f1Floor);
-
-  addWall(-10.5, 0.8, -13.0, 17.4, 1.6, 0.4, 0x334155);
-  addWall(-19.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
-  addWall( -2.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
-  addWall(-15.5, 0.8,  14.0,  7.4, 1.6, 0.4, 0x334155);
-  addWall( -5.0, 0.8,  14.0,  6.4, 1.6, 0.4, 0x334155);
-
-  createFloorLabel("PINTU MASUK", -10.0, 0.03, 13.4, 3.6, 0.9, "#fef08a", "#422006");
-  createFloorLabel("LANTAI 1 · REGULER", -10.5, 0.03, -12.1, 5.4, 0.9, "#0f172a", "#86efac");
-
-  // Toilet & Tangga Lantai 1
-  addWall(-15.5, 0.8, -9.2, 6.8, 1.6, 0.3, 0x64748b);
-  addWall(-12.1, 0.8, -11.1, 0.3, 1.6, 4.0, 0x64748b);
-  createFloorLabel("TOILET", -15.5, 0.03, -11.1, 3.2, 0.85, "#e0f2fe", "#0369a1");
-  addStairs(-15.5, -6.5, 6.2, 3.6, 7, "TANGGA KE VIP");
-
-  // Meja Operator di area bawah (bebas tabrakan dengan PC)
-  const opDesk = new THREE.Mesh(
-    new THREE.BoxGeometry(5.2, 1.05, 1.3),
-    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 })
-  );
-  opDesk.position.set(-6.8, 0.525, 11.4);
-  opDesk.castShadow = true;
-  opDesk.receiveShadow = true;
-  scene.add(opDesk);
-
-  const opMon = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 0.65, 0.12),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a })
-  );
-  opMon.position.set(-6.8, 1.42, 11.35);
-  scene.add(opMon);
-  createFloorLabel("OPERATOR", -6.8, 0.03, 10.1, 3.2, 0.75, "#451a03", "#fef3c7");
-  createFloorLabel("AREA ANTRE", -11.8, 0.03, 8.8, 3.1, 0.75, "#1e293b", "#cbd5e1");
-
-  addPlant(-3.0, -11.8);
-  addPlant(-3.0, 12.8);
-
-  // Lantai 2 · VIP (X: +2 s.d. +19)
-  const f2Floor = new THREE.Mesh(
-    new THREE.BoxGeometry(17, 0.4, 27),
-    new THREE.MeshStandardMaterial({ map: makeTileTexture("#cbd5e1", "#bcc7d6"), roughness: 0.75 })
-  );
-  f2Floor.position.set(10.5, -0.2, 0.5);
-  f2Floor.receiveShadow = true;
-  scene.add(f2Floor);
-
-  addWall(10.5, 0.8, -13.0, 17.4, 1.6, 0.4, 0x334155);
-  addWall( 2.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
-  addWall(19.0, 0.8,   0.5,  0.4, 1.6, 27.4, 0x334155);
-  addWall(10.5, 0.8,  14.0, 17.4, 1.6, 0.4, 0x334155);
-
-  createFloorLabel("LANTAI 2 · VIP", 10.5, 0.03, -12.1, 4.8, 0.9, "#0f172a", "#93c5fd");
-  addStairs(5.4, -7.2, 5.2, 8.2, 10, "TANGGA");
-
-  // Lounge VIP
-  const sofa1 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 1.1), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.8 }));
-  sofa1.position.set(5.4, 0.35, 4.2);
-  sofa1.castShadow = true;
-  scene.add(sofa1);
-
-  const tableLounge = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 1.4), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 }));
-  tableLounge.position.set(5.4, 0.225, 6.2);
-  tableLounge.castShadow = true;
-  scene.add(tableLounge);
-  createFloorLabel("LOUNGE VIP", 5.4, 0.03, 8.4, 3.2, 0.75, "#312e81", "#e0e7ff");
-
-  // Karpet & Partisi Ruangan Kiri VIP
-  const carpetLeft = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.2, 11.8),
-    new THREE.MeshStandardMaterial({ color: 0x134e4a, roughness: 0.9 })
-  );
-  carpetLeft.rotation.x = -Math.PI / 2;
-  carpetLeft.position.set(15.1, 0.02, -5.8);
-  scene.add(carpetLeft);
-  addWall(11.4, 0.8, -7.2, 0.28, 1.6, 9.0, 0x475569);
-  addWall(15.1, 0.8,  0.3, 7.6,  1.6, 0.28, 0x475569);
-  createFloorLabel("RUANGAN KIRI", 13.3, 0.04, -11.0, 3.3, 0.72, "#042f2e", "#5eead4");
-
-  // Karpet & Partisi Ruangan Kanan VIP
-  const carpetRight = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.6, 12.2),
-    new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.9 })
-  );
-  carpetRight.rotation.x = -Math.PI / 2;
-  carpetRight.position.set(14.5, 0.02, 7.2);
-  scene.add(carpetRight);
-  addWall(10.1, 0.8, 7.2, 0.28, 1.6, 12.2, 0x475569);
-  createFloorLabel("RUANGAN KANAN", 13.4, 0.04, 1.6, 3.6, 0.72, "#1e1b4b", "#c7d2fe");
-
-  addPlant(9.0, -11.6);
-  addPlant(9.0, 12.6);
-}
-
-function buildLongDesksF1() {
-  const topMat = new THREE.MeshStandardMaterial({ color: 0xb47b44, roughness: 0.55 });
-  const dividerMat = new THREE.MeshStandardMaterial({ color: 0x784b22, roughness: 0.7 });
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-
-  LONG_DESKS_F1.forEach(d => {
-    const g = new THREE.Group();
-    const top = new THREE.Mesh(new THREE.BoxGeometry(d.width, 0.14, d.depth), topMat);
-    top.position.y = 0.82;
-    top.castShadow = true;
-    top.receiveShadow = true;
-    g.add(top);
-
-    const divider = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, d.depth - 0.15), dividerMat);
-    divider.position.y = 1.04;
-    divider.castShadow = true;
-    g.add(divider);
-
-    const lx = d.width / 2 - 0.12;
-    const lz = d.depth / 2 - 0.18;
-    [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([px, pz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.82, 0.11), legMat);
-      leg.position.set(px, 0.41, pz);
-      leg.castShadow = true;
-      g.add(leg);
-    });
-
-    g.position.set(d.x, 0, d.z);
-    scene.add(g);
+/* ===================== UI ===================== */
+let sel=null, hover=null;
+function fmtSisa(ms){ const m=Math.ceil(ms/60000); if(m<=0) return "Habis"; const j=Math.floor(m/60), r=m%60; return j>0?`${j}j ${String(r).padStart(2,"0")}m`:`${m} mnt`; }
+const pct=(v,tot)=>(v/tot*100)+"%";
+function makeLabels(){
+  [["f1","TOILET",9.5,2.4,"dark"],["f1","TANGGA KE VIP",10.5,7,""],["f1","PINTU MASUK",5,39.6,"dark"],["f1","OPERATOR",12.5,39.7,"dark"],["f1","ANTRE",10.5,26.3,"dark"],
+   ["f2","TANGGA",5,8,""],["f2","RUANGAN KIRI",20,10.5,""],["f2","RUANGAN KANAN",20,32.3,""],["f2","LOUNGE",7,30.5,""]]
+  .forEach(([fk,s,x,y,cls])=>{ const d=document.createElement("div"); d.className="room "+cls; d.textContent=s; d.style.left=pct(x,FL[fk].w); d.style.top=pct(y,FL[fk].h); $("lay-"+fk).appendChild(d); });
+  PCLIST.forEach(p=>{
+    const f=FL[p.f], b=document.createElement("button"); b.type="button"; b.className="tag free";
+    b.style.left=pct(p.face==="L"?p.x+2.45:p.x-1.45,f.w); b.style.top=pct(p.y+0.5,f.h);
+    const id=document.createElement("span"); id.textContent=p.id; const st=document.createElement("span"); st.className="st";
+    b.append(id,st); b.addEventListener("click",()=>select(p)); $("lay-"+p.f).appendChild(b); p.el=b;
   });
 }
-
-function buildAllPCStations() {
-  const deskMat = new THREE.MeshStandardMaterial({ color: 0x9a6434, roughness: 0.6 });
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
-  const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
-
-  PC_CATALOG.forEach(meta => {
-    const group = new THREE.Group();
-    group.position.set(meta.x, 0, meta.z);
-    group.rotation.y = meta.rotY;
-
-    const isShared = Boolean(meta.deskGroup && meta.deskGroup !== "f1_left");
-    const isPaired4 = Boolean(meta.deskGroup && (meta.deskGroup.startsWith("f1_mid") || meta.deskGroup.startsWith("f1_bot")));
-
-    if (!isShared) {
-      const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.35), deskMat);
-      top.position.y = 0.82;
-      top.castShadow = true;
-      top.receiveShadow = true;
-      group.add(top);
-
-      [[-0.92, -0.55], [0.92, -0.55], [-0.92, 0.55], [0.92, 0.55]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.82, 0.1), legMat);
-        leg.position.set(lx, 0.41, lz);
-        leg.castShadow = true;
-        group.add(leg);
-      });
-    }
-
-    const mountZ = isPaired4 ? 0.24 : (isShared ? 0.12 : -0.25);
-    const kbZ    = isPaired4 ? 0.64 : (isShared ? 0.48 : 0.22);
-    const chairZ = isPaired4 ? 1.50 : (isShared ? 1.28 : 1.08);
-
-    // Monitor + Stand
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.14), frameMat);
-    stand.position.set(0, 1.0, mountZ - 0.04);
-    group.add(stand);
-
-    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.66, 0.08), frameMat);
-    bezel.position.set(0, 1.38, mountZ);
-    bezel.castShadow = true;
-    group.add(bezel);
-
-    const screenMat = new THREE.MeshStandardMaterial({
-      color: 0x22c55e,
-      emissive: 0x22c55e,
-      emissiveIntensity: 0.72,
-      roughness: 0.25
-    });
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.56), screenMat);
-    screen.position.set(0, 1.38, mountZ + 0.045);
-    group.add(screen);
-
-    // Keyboard & CPU
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.22), frameMat);
-    kb.position.set(-0.08, 0.91, kbZ);
-    group.add(kb);
-
-    if (meta.isDesktop || !isShared) {
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.54, 0.52), frameMat);
-      tower.position.set(0.76, 1.16, mountZ + 0.06);
-      tower.castShadow = true;
-      group.add(tower);
-    }
-
-    // Gaming Chair
-    const chairGroup = new THREE.Group();
-    chairGroup.position.set(0, 0, chairZ);
-
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.12, 0.62), chairMat);
-    seat.position.y = 0.48;
-    seat.castShadow = true;
-    chairGroup.add(seat);
-
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.78, 0.12), chairMat);
-    back.position.set(0, 0.9, 0.26);
-    back.castShadow = true;
-    chairGroup.add(back);
-
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8), legMat);
-    stem.position.y = 0.24;
-    chairGroup.add(stem);
-    group.add(chairGroup);
-
-    // Selection Ring
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.0 });
-    const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28), ringMat);
-    ringMesh.rotation.x = -Math.PI / 2;
-    ringMesh.position.set(0, 0.03, chairZ);
-    group.add(ringMesh);
-
-    // Invisible Hitbox for Easy Click/Tap
-    const hitBox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.45, 2.2, 1.95),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitBox.position.set(0, 1.1, (mountZ + chairZ) / 2);
-    hitBox.userData.pcId = meta.id;
-    group.add(hitBox);
-    pickTargets.push(hitBox);
-
-    // Floating Status Sprite
-    const badgeCvs = document.createElement("canvas");
-    badgeCvs.width = 256;
-    badgeCvs.height = 112;
-    const badgeCtx = badgeCvs.getContext("2d");
-    const badgeTex = new THREE.CanvasTexture(badgeCvs);
-    const badgeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, depthTest: false }));
-    badgeSprite.scale.set(1.62, 0.72, 1);
-    badgeSprite.position.set(0, 2.38, isPaired4 ? 0.92 : 0.35);
-    group.add(badgeSprite);
-
-    scene.add(group);
-    pcMeshes[meta.id] = {
-      group,
-      screenMat,
-      badgeSprite,
-      badgeTex,
-      badgeCtx,
-      ringMesh,
-      chairZ,
-      lastKey: ""
-    };
+const leftMs=p=>p.busy&&p.end?p.end-now():null;
+function refreshUI(){
+  PCLIST.forEach(p=>{
+    const s=p.el.querySelector(".st"), l=leftMs(p), mq=myQ&&myQ.id===p.id; let cls;
+    if(!p.busy){ cls="free"; s.textContent=mq?(myQ.type==="book"?"DIBOOKING":"GILIRANMU"):"KOSONG"; }
+    else { s.textContent=(l!=null?fmtSisa(l):"Dipakai")+(mq?" · antre":""); cls=l!=null&&l<=10*60000?"low":"busy"; }
+    p.el.className="tag "+cls+(mq?" mq":"")+(sel===p?" sel":"");
+    p.el.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai"+(l!=null?", sisa "+fmtSisa(l):""):"kosong"}`);
   });
+  const free=z=>PCLIST.filter(p=>!p.busy&&p.zone===z).length, tot=z=>PCLIST.filter(p=>p.zone===z).length;
+  $("cReg").textContent=free("reg"); $("cVip").textContent=free("vip"); $("cQ").textContent=queue.length;
+  $("sF1").textContent=$("tF1").textContent=`${free("reg")} dari ${tot("reg")} kosong`;
+  $("sF2").textContent=$("tF2").textContent=`${free("vip")} dari ${tot("vip")} kosong`;
+  $("chipMine").hidden=!myQ; if(myQ) $("cMine").textContent=(myQ.type==="book"?"Booking kamu: ":"Antrean kamu: ")+myQ.id;
+  $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  if(mode!=="sim"&&hb){ const s=Math.max(0,Math.round((Date.now()-hb)/1000)); $("upd").textContent=s<40?"Data asli, diperbarui langsung":`Diperbarui ${s>=60?Math.floor(s/60)+" menit":s+" detik"} lalu`; document.body.classList.toggle("is-stale",s>=120); }
+  if(myQ&&Date.now()-myQ.t>ANTRE_KEDALUWARSA*60000) clearMyQ(true);
+  if(mode==="sim"&&myQ&&myQ.type==="antre"){ const q=pcs[myQ.id]; if(!q.busy&&mineTakes(q)){ simTake(q,mineAgent); toast(`Giliran kamu! ${q.id} sudah kosong (simulasi).`); myQ=null; saveQ(); } }
+  updateTiles();
+  if(sel) fillInfo();
 }
-
-// ============================================================================
-// CHARACTER / NPC SYSTEM (OPERATOR, PLAYERS & QUEUEING NPCS)
-// ============================================================================
-const SHIRT_COLORS = [0x3b82f6, 0xef4444, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xf97316];
-
-function createCharacterRig(shirtColor) {
-  const group = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
-
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.26), shirtMat);
-  torso.position.y = 0.86;
-  torso.castShadow = true;
-  group.add(torso);
-
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), skinMat);
-  head.position.y = 1.34;
-  head.castShadow = true;
-  group.add(head);
-
-  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.38), hairMat);
-  hair.position.y = 1.48;
-  group.add(hair);
-
-  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), shirtMat);
-  leftArm.position.set(-0.31, 0.88, 0);
-  group.add(leftArm);
-
-  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.13), shirtMat);
-  rightArm.position.set(0.31, 0.88, 0);
-  group.add(rightArm);
-
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.16), pantsMat);
-  leftLeg.position.set(-0.13, 0.28, 0);
-  group.add(leftLeg);
-
-  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.54, 0.16), pantsMat);
-  rightLeg.position.set(0.13, 0.28, 0);
-  group.add(rightLeg);
-
-  return { group, torso, head, leftArm, rightArm, leftLeg, rightLeg };
+function fillInfo(){
+  const p=sel, l=leftMs(p), mq=myQ&&myQ.id===p.id;
+  $("iId").textContent=p.id;
+  const st=$("iSt"); st.textContent=p.busy?"Dipakai":(mq?"Dibooking kamu":"Kosong"); st.className="badge "+(p.busy?(l!=null&&l<=10*60000?"low":""):"free");
+  $("iZone").textContent=p.zone==="vip"?"VIP":"Reguler";
+  $("iLoc").textContent=p.zone==="vip"?(p.y<20?"Lantai 2, Ruangan Kiri":"Lantai 2, Ruangan Kanan"):"Lantai 1";
+  $("iLeft").textContent=p.busy?(l!=null?fmtSisa(l):"Tidak terbaca"):"-";
+  $("iBook").hidden=p.busy||mq; $("iQueue").hidden=!p.busy||mq; $("iCancel").hidden=!mq;
+  $("iCancel").textContent=mq&&myQ.type==="book"?"Batalkan booking saya":"Batalkan antrean saya";
+  if(mq) $("iNote").textContent=myQ.type==="book"?`Kamu sudah booking ${p.id}. Tunggu konfirmasi operator, datang maksimal ${BATAS_DATANG} menit.`:`Kamu mengantre ${p.id}. Saat PC ini kosong, halaman ini memberi tanda dan operator akan mengabari lewat WhatsApp.`;
+  else if(!p.busy) $("iNote").textContent=`PC ini kosong. Booking khusus member, datang maksimal ${BATAS_DATANG} menit setelah dikonfirmasi.`;
+  else $("iNote").textContent=`PC ini sedang dipakai${l!=null?", kosong sekitar "+fmtSisa(l)+" lagi":""}. Ketuk "Antre PC ini" untuk mengantre dengan nama member kamu.`;
 }
+function select(p){ sel=p; $("iEmpty").hidden=true; $("iBody").hidden=false; $("info").classList.add("open"); refreshUI(); }
+function hideInfo(){ sel=null; $("iEmpty").hidden=false; $("iBody").hidden=true; $("info").classList.remove("open"); }
+$("iClose").addEventListener("click",()=>{ hideInfo(); refreshUI(); });
+$("iCancel").addEventListener("click",()=>{ clearMyQ(true); toast("Antrean dibatalkan. Jika sudah kirim WhatsApp, kabari operator juga."); });
+$("chipMine").addEventListener("click",()=>{ if(!myQ) return; const p=pcs[myQ.id]; showFloor(p.f); select(p); scrollToPc(p); });
+function showFloor(k){ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.f===k?"true":"false")); $("wrap").dataset.show=k; sizeCanvas(k); }
+function scrollToPc(p){ const vp=$("vp-"+p.f), st=$("st-"+p.f), f=FL[p.f]; vp.scrollTo({left:(p.x+0.5)/f.w*st.clientWidth-vp.clientWidth/2,top:(p.y+0.5)/f.h*st.clientHeight-vp.clientHeight/2,behavior:"smooth"}); }
 
-function setPoseSitting(rig, t = 0) {
-  rig.torso.position.y = 0.76;
-  rig.head.position.y = 1.24;
-  rig.leftLeg.rotation.x = -Math.PI / 2.2;
-  rig.rightLeg.rotation.x = -Math.PI / 2.2;
-  rig.leftLeg.position.set(-0.13, 0.46, -0.2);
-  rig.rightLeg.position.set(0.13, 0.46, -0.2);
-  rig.leftArm.rotation.x = -Math.PI / 3 + Math.sin(t * 7) * 0.08;
-  rig.rightArm.rotation.x = -Math.PI / 3 + Math.cos(t * 7) * 0.08;
-  rig.leftArm.position.set(-0.3, 0.82, -0.14);
-  rig.rightArm.position.set(0.3, 0.82, -0.14);
+function hitTest(f,e){
+  const r=e.target.getBoundingClientRect(), tx=(e.clientX-r.left)/r.width*f.w, ty=(e.clientY-r.top)/r.height*f.h;
+  const p=PCLIST.find(p=>p.f===f.key&&tx>=Math.min(p.x,p.ex)-0.1&&tx<Math.max(p.x,p.ex)+1.1&&ty>=p.y-0.3&&ty<p.y+1.3);
+  if(p) return {p};
+  let best=null, bd=0.9; agents.forEach(a=>{ if(a.f!==f.key||a.sit) return; const d=Math.hypot(tx-(a.x+0.5),ty-(a.y+0.5)); if(d<bd){bd=d;best=a;} });
+  return best?{a:best}:{};
 }
-
-function setPoseStanding(rig, t = 0) {
-  rig.torso.position.y = 0.86 + Math.sin(t * 2.5) * 0.02;
-  rig.head.position.y = 1.34 + Math.sin(t * 2.5) * 0.02;
-  rig.leftLeg.rotation.x = 0;
-  rig.rightLeg.rotation.x = 0;
-  rig.leftLeg.position.set(-0.13, 0.28, 0);
-  rig.rightLeg.position.set(0.13, 0.28, 0);
-  rig.leftArm.rotation.x = 0;
-  rig.rightArm.rotation.x = 0;
-  rig.leftArm.position.set(-0.31, 0.88, 0);
-  rig.rightArm.position.set(0.31, 0.88, 0);
+function describe(a){
+  if(a.mine) return "Ini kamu ("+(myQ?myQ.id:"")+")";
+  if(a.kind==="staff") return a.tasks.length?"Antar pesanan":"Operator jaga 24 jam";
+  if(a.kind==="walker") return "Cuma lewat";
+  if(queue.includes(a)) return `Antre ${a.zone==="vip"?"VIP":"Reguler"} no. ${queue.indexOf(a)+1}`;
+  if(a.pc) return "Mau main di "+a.pc.id;
+  return "Mau pulang";
 }
-
-function setPoseWalking(rig, t = 0) {
-  const swing = Math.sin(t * 10) * 0.55;
-  rig.torso.position.y = 0.86 + Math.abs(Math.sin(t * 10)) * 0.04;
-  rig.head.position.y = 1.34 + Math.abs(Math.sin(t * 10)) * 0.04;
-  rig.leftLeg.rotation.x = swing;
-  rig.rightLeg.rotation.x = -swing;
-  rig.leftLeg.position.set(-0.13, 0.28, 0);
-  rig.rightLeg.position.set(0.13, 0.28, 0);
-  rig.leftArm.rotation.x = -swing * 0.8;
-  rig.rightArm.rotation.x = swing * 0.8;
-  rig.leftArm.position.set(-0.31, 0.88, 0);
-  rig.rightArm.position.set(0.31, 0.88, 0);
-}
-
-function getSeatWorldPos(meta, extraBack = 0) {
-  const entry = pcMeshes[meta.id];
-  const baseZ = entry ? entry.chairZ : 1.15;
-  const local = new THREE.Vector3(0, 0, baseZ + extraBack);
-  local.applyAxisAngle(new THREE.Vector3(0, 1, 0), meta.rotY);
-  return new THREE.Vector3(meta.x + local.x, 0, meta.z + local.z);
-}
-
-function buildOperatorNPC() {
-  const rig = createCharacterRig(0x0f172a);
-  rig.group.position.set(-6.8, 0, 12.25);
-  rig.group.rotation.y = Math.PI;
-  scene.add(rig.group);
-  operatorNpc = rig;
-}
-
-function spawnCustomerForPC(meta, instant = false) {
-  removeCustomerForPC(meta.id, false);
-  const color = SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)];
-  const rig = createCharacterRig(color);
-  const seatPos = getSeatWorldPos(meta, 0.04);
-  const faceRot = meta.rotY + Math.PI;
-
-  const entryPos = meta.floor === 2
-    ? new THREE.Vector3(5.4, 0, -2.5)
-    : new THREE.Vector3(-10.0, 0, 13.0);
-
-  if (instant) {
-    rig.group.position.copy(seatPos);
-    rig.group.rotation.y = faceRot;
-    setPoseSitting(rig, 0);
-    scene.add(rig.group);
-    npcs.push({ pcId: meta.id, rig, state: "sitting", seatPos, faceRot, targetPos: seatPos, phase: Math.random() * 6 });
-  } else {
-    rig.group.position.copy(entryPos);
-    scene.add(rig.group);
-    npcs.push({ pcId: meta.id, rig, state: "walking_in", seatPos, faceRot, targetPos: seatPos, phase: Math.random() * 6 });
-  }
-}
-
-function removeCustomerForPC(pcId, animateExit = true) {
-  const idx = npcs.findIndex(n => n.pcId === pcId && n.state !== "walking_out");
-  if (idx === -1) return;
-  const item = npcs[idx];
-  if (!animateExit) {
-    scene.remove(item.rig.group);
-    npcs.splice(idx, 1);
-  } else {
-    const meta = PC_CATALOG.find(m => m.id === pcId);
-    item.state = "walking_out";
-    item.targetPos = (meta && meta.floor === 2)
-      ? new THREE.Vector3(5.4, 0, -2.5)
-      : new THREE.Vector3(-10.0, 0, 13.0);
-  }
-}
-
-function makeNameTagSprite(username) {
-  const cvs = document.createElement("canvas");
-  cvs.width = 320;
-  cvs.height = 84;
-  const ctx = cvs.getContext("2d");
-
-  ctx.fillStyle = "rgba(88, 28, 135, 0.94)";
-  ctx.beginPath();
-  ctx.roundRect(10, 10, 300, 64, 18);
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#e9d5ff";
-  ctx.stroke();
-
-  ctx.fillStyle = "#fde047";
-  ctx.font = "bold 18px 'Chakra Petch', sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("ANTRE", 160, 32);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 24px 'Inter', sans-serif";
-  ctx.fillText(username.slice(0, 16), 160, 58);
-
-  const tex = new THREE.CanvasTexture(cvs);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-  sprite.scale.set(1.9, 0.52, 1);
-  sprite.position.set(0, 2.08, 0);
-  return sprite;
-}
-
-function spawnQueueNPC(meta, username, instant = false) {
-  removeQueueNPC(meta.id);
-  const rig = createCharacterRig(0x9333ea);
-  const tag = makeNameTagSprite(username);
-  rig.group.add(tag);
-
-  const waitPos = getSeatWorldPos(meta, 0.95);
-  const faceRot = meta.rotY + Math.PI;
-  const entryPos = meta.floor === 2
-    ? new THREE.Vector3(5.4, 0, -2.5)
-    : new THREE.Vector3(-10.0, 0, 13.0);
-
-  if (instant) {
-    rig.group.position.copy(waitPos);
-    rig.group.rotation.y = faceRot;
-    setPoseStanding(rig, 0);
-  } else {
-    rig.group.position.copy(entryPos);
-  }
-
-  scene.add(rig.group);
-  queueNpcs[meta.id] = {
-    rig,
-    waitPos,
-    faceRot,
-    state: instant ? "waiting" : "walking_to_queue",
-    phase: Math.random() * 6
-  };
-}
-
-function removeQueueNPC(pcId) {
-  const item = queueNpcs[pcId];
-  if (!item) return;
-  scene.remove(item.rig.group);
-  delete queueNpcs[pcId];
-}
-
-function updateNPCs(dt, elapsed) {
-  if (operatorNpc) setPoseStanding(operatorNpc, elapsed);
-
-  for (let i = npcs.length - 1; i >= 0; i--) {
-    const n = npcs[i];
-    if (n.state === "sitting") {
-      setPoseSitting(n.rig, elapsed + n.phase);
-    } else {
-      const dir = new THREE.Vector3().subVectors(n.targetPos, n.rig.group.position);
-      dir.y = 0;
-      const dist = dir.length();
-      if (dist < 0.14) {
-        if (n.state === "walking_in") {
-          n.rig.group.position.copy(n.seatPos);
-          n.rig.group.rotation.y = n.faceRot;
-          n.state = "sitting";
-          setPoseSitting(n.rig, elapsed);
-        } else {
-          scene.remove(n.rig.group);
-          npcs.splice(i, 1);
-        }
-      } else {
-        dir.normalize();
-        n.rig.group.position.addScaledVector(dir, Math.min(dist, 4.4 * dt));
-        n.rig.group.rotation.y = Math.atan2(dir.x, dir.z);
-        setPoseWalking(n.rig, elapsed + n.phase);
-      }
-    }
-  }
-
-  Object.values(queueNpcs).forEach(q => {
-    if (q.state === "waiting") {
-      setPoseStanding(q.rig, elapsed + q.phase);
-    } else {
-      const dir = new THREE.Vector3().subVectors(q.waitPos, q.rig.group.position);
-      dir.y = 0;
-      const dist = dir.length();
-      if (dist < 0.14) {
-        q.rig.group.position.copy(q.waitPos);
-        q.rig.group.rotation.y = q.faceRot;
-        q.state = "waiting";
-        setPoseStanding(q.rig, elapsed);
-      } else {
-        dir.normalize();
-        q.rig.group.position.addScaledVector(dir, Math.min(dist, 4.2 * dt));
-        q.rig.group.rotation.y = Math.atan2(dir.x, dir.z);
-        setPoseWalking(q.rig, elapsed + q.phase);
-      }
-    }
-  });
-}
-
-function drawBadge(entry, id, statusText, mode, queueUser = null) {
-  const key = `${id}|${statusText}|${mode}|${queueUser || ""}`;
-  if (entry.lastKey === key) return;
-  entry.lastKey = key;
-
-  const ctx = entry.badgeCtx;
-  ctx.clearRect(0, 0, 256, 112);
-
-  let bg = "#22c55e", border = "#86efac", ink = "#04210e", subInk = "#064e3b";
-  if (mode === "busy") {
-    bg = "#1e3a5f"; border = "#60a5fa"; ink = "#f8fafc"; subInk = "#93c5fd";
-  } else if (mode === "low") {
-    bg = "#f59e0b"; border = "#fde68a"; ink = "#1f1200"; subInk = "#451a03";
-  } else if (mode === "hold") {
-    bg = "#6b21a8"; border = "#d8b4fe"; ink = "#faf5ff"; subInk = "#f3e8ff";
-  }
-
-  const r = 20;
-  ctx.beginPath();
-  ctx.moveTo(8 + r, 8);
-  ctx.lineTo(248 - r, 8);
-  ctx.quadraticCurveTo(248, 8, 248, 8 + r);
-  ctx.lineTo(248, 104 - r);
-  ctx.quadraticCurveTo(248, 104, 248 - r, 104);
-  ctx.lineTo(8 + r, 104);
-  ctx.quadraticCurveTo(8, 104, 8, 104 - r);
-  ctx.lineTo(8, 8 + r);
-  ctx.quadraticCurveTo(8, 8, 8 + r, 8);
-  ctx.closePath();
-
-  ctx.fillStyle = bg;
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = border;
-  ctx.stroke();
-
-  const shortId = id.replace("DESKTOP-", "PC-");
-  ctx.fillStyle = ink;
-  ctx.font = "bold 34px 'Chakra Petch', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(shortId, 128, queueUser ? 34 : 42);
-
-  ctx.fillStyle = subInk;
-  ctx.font = "bold 25px 'Chakra Petch', sans-serif";
-  ctx.fillText(statusText, 128, queueUser ? 66 : 80);
-
-  if (queueUser) {
-    ctx.fillStyle = "#fde047";
-    ctx.font = "bold 20px 'Inter', sans-serif";
-    ctx.fillText(`Antre: ${queueUser.slice(0, 14)}`, 128, 92);
-  }
-
-  entry.badgeTex.needsUpdate = true;
-}
-
-function initThree() {
-  const container = $("canvasContainer");
-  const canvas = $("sceneCanvas");
-
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b111b);
-  scene.fog = new THREE.FogExp2(0x0b111b, 0.01);
-
-  const w = container.clientWidth || window.innerWidth;
-  const h = container.clientHeight || (window.innerHeight - 60);
-  camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 160);
-  camera.position.copy(camAnim.desiredPos);
-
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setSize(w, h);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  controls = new THREE.OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
-  controls.screenSpacePanning = true;
-  controls.minDistance = 8;
-  controls.maxDistance = 58;
-  controls.maxPolarAngle = Math.PI * 0.44;
-  controls.target.copy(camAnim.desiredTarget);
-  controls.addEventListener("start", () => {
-    camAnim.active = false;
-  });
-
-  raycaster = new THREE.Raycaster();
-  mouse = new THREE.Vector2();
-
-  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.8);
-  hemi.position.set(0, 30, 0);
-  scene.add(hemi);
-
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-  dirLight.position.set(16, 34, 22);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 2048;
-  dirLight.shadow.mapSize.height = 2048;
-  dirLight.shadow.camera.near = 5;
-  dirLight.shadow.camera.far = 85;
-  const d = 26;
-  dirLight.shadow.camera.left = -d;
-  dirLight.shadow.camera.right = d;
-  dirLight.shadow.camera.top = d;
-  dirLight.shadow.camera.bottom = -d;
-  dirLight.shadow.bias = -0.0005;
-  scene.add(dirLight);
-
-  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.35);
-  rimLight.position.set(-22, 18, -20);
-  scene.add(rimLight);
-
-  buildArchitecture();
-  buildLongDesksF1();
-  buildAllPCStations();
-  buildOperatorNPC();
-  setupRaycasting(canvas);
-
-  window.addEventListener("resize", () => {
-    const nw = container.clientWidth;
-    const nh = container.clientHeight;
-    if (nw > 0 && nh > 0) {
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
-    }
-  });
-}
-
-function setupRaycasting(canvas) {
-  canvas.addEventListener("pointerdown", e => {
-    camAnim.pointerDownX = e.clientX;
-    camAnim.pointerDownY = e.clientY;
-  });
-
-  canvas.addEventListener("pointermove", e => {
-    const rect = canvas.getBoundingClientRect();
-    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObjects(pickTargets, false);
-    const tip = $("hoverTip");
-
-    if (hits.length > 0) {
-      const id = hits[0].object.userData.pcId;
-      hoveredId = id;
-      canvas.style.cursor = "pointer";
-      const p = pcStates.find(x => x.id === id);
-      if (p && tip) {
-        const left = (p.busy && p._end)
-          ? fmtSisa(p._end - Date.now())
-          : (p.queueUser && p.holdEnd ? `Hold ${fmtHoldCountdown(p.holdEnd - Date.now())}` : "Kosong");
-        const qTxt = p.queueUser ? ` · Antre: ${p.queueUser}` : "";
-        tip.textContent = `${p.id} · ${left}${qTxt}`;
-        tip.style.left = `${e.clientX - rect.left + 14}px`;
-        tip.style.top = `${e.clientY - rect.top - 12}px`;
-        tip.style.opacity = "1";
-      }
-    } else {
-      hoveredId = null;
-      canvas.style.cursor = "grab";
-      if (tip) tip.style.opacity = "0";
-    }
-  });
-
-  canvas.addEventListener("pointerup", e => {
-    const moved = Math.hypot(e.clientX - camAnim.pointerDownX, e.clientY - camAnim.pointerDownY);
-    if (moved < 6) {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(pickTargets, false);
-      if (hits.length > 0) {
-        selectedId = hits[0].object.userData.pcId;
-        syncVisuals();
-        updateDetailPanel();
-        const cur = pcStates.find(x => x.id === selectedId);
-        if (cur && !cur.queueUser) openBooking(cur);
-      }
-    }
-  });
-}
-
-function showOperatorSpeech(text) {
-  const bubble = $("opSpeech");
-  if (!bubble) return;
-  bubble.textContent = text;
-  bubble.style.opacity = "1";
-  clearTimeout(showOperatorSpeech.timer);
-  showOperatorSpeech.timer = setTimeout(() => { bubble.style.opacity = "0"; }, 4200);
-}
-
-function syncVisuals() {
-  const now = Date.now();
-  pcStates.forEach(p => {
-    if (!p.busy && p.queueUser && !p.holdEnd) {
-      p.holdEnd = now + HOLD_MINUTES * 60000;
-      saveQueues();
-    }
-    if (!p.busy && p.queueUser && p.holdEnd && now >= p.holdEnd) {
-      p.queueUser = null;
-      p.holdEnd = null;
-      removeQueueNPC(p.id);
-      saveQueues();
-    }
-    if (p.queueUser) {
-      if (!queueNpcs[p.id]) spawnQueueNPC(p, p.queueUser, true);
-    } else if (queueNpcs[p.id]) {
-      removeQueueNPC(p.id);
-    }
-
-    const entry = pcMeshes[p.id];
-    if (!entry) return;
-    const left = (p.busy && p._end) ? (p._end - now) : 0;
-    const isLow = p.busy && p._end && left > 0 && left <= 10 * 60000;
-    const isHold = !p.busy && Boolean(p.queueUser && p.holdEnd);
-
-    let mode = "free", label = "KOSONG", hex = 0x22c55e;
-    if (p.busy) {
-      if (isLow) {
-        mode = "low";
-        label = fmtSisa(left);
-        hex = 0xf59e0b;
-      } else {
-        mode = "busy";
-        label = p._end ? fmtSisa(left) : "DIPAKAI";
-        hex = 0x3b82f6;
-      }
-    } else if (isHold) {
-      mode = "hold";
-      label = `HOLD ${fmtHoldCountdown(p.holdEnd - now)}`;
-      hex = 0xa855f7;
-    }
-
-    entry.screenMat.color.setHex(hex);
-    entry.screenMat.emissive.setHex(hex);
-    drawBadge(entry, p.id, label, mode, p.queueUser);
-
-    const isSel = p.id === selectedId;
-    const isHov = p.id === hoveredId;
-    entry.ringMesh.material.opacity = isSel ? 0.92 : (isHov ? 0.5 : 0.0);
-    entry.ringMesh.material.color.setHex(isSel ? 0xffffff : 0x38bdf8);
-  });
-
-  const regFree = pcStates.filter(p => p.zone === "reg" && !p.busy && !p.queueUser).length;
-  const vipFree = pcStates.filter(p => p.zone === "vip" && !p.busy && !p.queueUser).length;
-  const qCount  = pcStates.filter(p => Boolean(p.queueUser)).length;
-
-  if ($("pReg")) $("pReg").textContent = `${regFree} Reguler kosong`;
-  if ($("pVip")) $("pVip").textContent = `${vipFree} VIP kosong`;
-  if ($("pQueueCount")) $("pQueueCount").textContent = `${qCount} antre`;
-}
-
-function updateDetailPanel() {
-  const p = pcStates.find(x => x.id === selectedId) || pcStates[0];
-  if (!p) return;
-  const now = Date.now();
-  const left = (p.busy && p._end) ? (p._end - now) : 0;
-  const isLow = p.busy && p._end && left > 0 && left <= 10 * 60000;
-  const isHold = !p.busy && Boolean(p.queueUser && p.holdEnd);
-
-  $("dId").textContent = p.id;
-  $("dZone").textContent = p.zone === "vip" ? "VIP" : "Reguler";
-  $("dLoc").textContent = p.loc;
-  $("dType").textContent = p.type;
-
-  const badge = $("dBadge");
-  const bookBtn = $("dBookBtn");
-  const qBox = $("dQueueBox");
-
-  if (!p.busy && !isHold) {
-    badge.textContent = "Kosong";
-    badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35";
-    $("dSisa").textContent = "-";
-    $("dNote").textContent = `${p.id} kosong di ${p.loc}. Ketuk tombol di bawah untuk booking via WhatsApp.`;
-    bookBtn.hidden = false;
-    bookBtn.textContent = `Booking ${p.id} via WhatsApp`;
-    bookBtn.onclick = () => openBooking(p);
-  } else if (isHold) {
-    badge.textContent = "Dibooking";
-    badge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/35";
-    $("dSisa").textContent = fmtHoldCountdown(p.holdEnd - now);
-    $("dNote").textContent = `PC kosong dan ditahan 10 menit untuk pengantre (${p.queueUser}) sampai login.`;
-    bookBtn.hidden = true;
-  } else {
-    badge.textContent = isLow ? "Segera Habis" : "Dipakai";
-    badge.className = isLow
-      ? "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35"
-      : "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/35";
-    $("dSisa").textContent = p._end ? fmtSisa(left) : "Sedang sesi";
-    $("dNote").textContent = p.queueUser
-      ? `Sedang dipakai dan sudah diantre oleh ${p.queueUser} di belakang PC.`
-      : `PC ini sedang dipakai. Anda tetap bisa booking / mengantre di belakang PC ini.`;
-    bookBtn.hidden = Boolean(p.queueUser);
-    bookBtn.textContent = `Antre PC ${p.id} via WhatsApp`;
-    bookBtn.onclick = () => openBooking(p);
-  }
-
-  if (qBox) {
-    if (p.queueUser) {
-      qBox.hidden = false;
-      $("dQueueInfo").textContent = `Pengantre: ${p.queueUser}` + (isHold ? ` · Batas login ${fmtHoldCountdown(p.holdEnd - now)}` : " · Menunggu sesi pemain selesai");
-    } else {
-      qBox.hidden = true;
-    }
-  }
-}
-
-// ===== BOOKING / ANTRE VIA WHATSAPP =====
-const dlg = $("dlg");
-let bookMode = null;
-
-function soonest() {
-  const t = pcStates.filter(p => p.busy && p._end).sort((a, b) => a._end - b._end);
-  return t.length ? t[0] : null;
-}
-
-function openBooking(p) {
-  bookMode = { type: "pc", pc: p };
-  const isBusy = Boolean(p.busy);
-  $("dTitle").textContent = (isBusy ? "Antre PC " : "Booking ") + p.id;
-  $("dLead").textContent = isBusy
-    ? `PC ${p.id} sedang dipakai. Daftar antrean agar NPC & nama Anda tampil di belakang PC, lalu Anda mendapat countdown 10 menit saat PC kosong.`
-    : `PC ${p.id} (${p.zone === "vip" ? "VIP" : "Reguler"}) sedang kosong. Isi username member di bawah.`;
-  $("fZone").hidden = true;
-  $("fEta").hidden = isBusy;
-  showDlg();
-}
-
-function openQueue() {
-  const s = soonest();
-  bookMode = { type: "antre", soon: s, pc: s };
-  $("dTitle").textContent = "Antre PC berikutnya";
-  $("dLead").textContent = s
-    ? `Semua PC penuh. Paling cepat kosong: ${s.id} (${fmtSisa(s._end - Date.now())} lagi).`
-    : "Semua PC penuh. Operator akan mengabari saat ada PC kosong.";
-  $("fZone").hidden = false;
-  $("fEta").hidden = true;
-  showDlg();
-}
-
-function showDlg() {
-  $("dErr").hidden = true;
-  try { $("dUser").value = localStorage.getItem("gr_user") || $("dUser").value; } catch (e) {}
-  updateWaLink();
-  if (dlg.showModal) dlg.showModal();
-  else dlg.setAttribute("open", "");
-  setTimeout(() => $("dUser").focus(), 50);
-}
-
-function waMessage() {
-  const u = $("dUser").value.trim();
-  if (bookMode.type === "pc") {
-    if (bookMode.pc.busy) {
-      return `Halo ${NAMA_WARNET}, saya mau antre PC ${bookMode.pc.id} yang sedang dipakai.\nUsername member: ${u}\nSaya siap login dalam ${HOLD_MINUTES} menit setelah PC tersebut kosong.`;
-    }
-    return `Halo ${NAMA_WARNET}, saya mau booking PC ${bookMode.pc.id}.\nUsername member: ${u}\nPerkiraan sampai: ${$("dEta").value} menit lagi.\nSaya paham PC akan dilepas jika saya belum datang dalam ${HOLD_MINUTES} menit setelah dikonfirmasi.`;
-  }
-  const s = bookMode.soon;
-  return `Halo ${NAMA_WARNET}, semua PC sedang penuh. Saya mau antre PC berikutnya.\nUsername member: ${u}\nZona: ${$("dZoneSel").value}\n${s ? `(Di denah, paling cepat kosong: ${s.id} sekitar ${fmtSisa(s._end - Date.now())} lagi.)\n` : ""}Mohon dikabari jika PC sudah kosong.`;
-}
-
-function updateWaLink() {
-  const a = $("dWa"), u = $("dUser").value.trim(), num = NOMOR_WA.replace(/\D/g, "");
-  if (!u) {
-    a.classList.add("opacity-50");
-    a.href = "#";
-    return;
-  }
-  a.classList.remove("opacity-50");
-  a.href = num ? `https://wa.me/${num}?text=${encodeURIComponent(waMessage())}` : "#";
-}
-
-["dUser", "dEta", "dZoneSel"].forEach(id => {
-  $(id).addEventListener("input", () => { $("dErr").hidden = true; updateWaLink(); });
-  $(id).addEventListener("change", updateWaLink);
+["f1","f2"].forEach(k=>{
+  const cv=CV[k], f=FL[k];
+  cv.addEventListener("mousemove",e=>{ const h=hitTest(f,e); hover=h.p||null; cv.style.cursor=(h.p||h.a)?"pointer":"default"; });
+  cv.addEventListener("mouseleave",()=>{ hover=null; });
+  cv.addEventListener("click",e=>{ const h=hitTest(f,e); if(h.p) select(h.p); else if(h.a) say(h.a,describe(h.a),2.5); });
 });
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>showFloor(b.dataset.f)));
+$("modeSel").addEventListener("change",e=>setMode(e.target.value));
+$("bReg").addEventListener("click",()=>simArrive("reg"));
+$("bVip").addEventListener("click",()=>simArrive("vip"));
+$("bEnd").addEventListener("click",()=>simEnd());
+$("bFast").addEventListener("change",e=>{ fast=e.target.checked; });
 
-$("dWa").addEventListener("click", e => {
-  const num = NOMOR_WA.replace(/\D/g, ""), u = $("dUser").value.trim();
-  if (!u) {
-    e.preventDefault();
-    $("dErr").textContent = "Isi username member dulu.";
-    $("dErr").hidden = false;
-    $("dUser").focus();
-    return;
-  }
-  try { localStorage.setItem("gr_user", u); } catch (err) {}
-
-  if (bookMode && bookMode.pc) {
-    const target = pcStates.find(x => x.id === bookMode.pc.id);
-    if (target) {
-      target.queueUser = u;
-      target.holdEnd = target.busy ? null : (Date.now() + HOLD_MINUTES * 60000);
-      spawnQueueNPC(target, u, false);
-      saveQueues();
-      syncVisuals();
-      updateDetailPanel();
-      showOperatorSpeech(`${u} mengantre di belakang ${target.id}!`);
-    }
-  }
-
-  if (!num) {
-    e.preventDefault();
-  } else {
-    updateWaLink();
-  }
-  setTimeout(() => { if (dlg.close) dlg.close(); }, 250);
+/* ===================== DIALOG BOOKING / ANTRE ===================== */
+const dlg=$("dlg"); let bmode=null;
+document.querySelectorAll(".bt").forEach(b=>b.textContent=BATAS_DATANG+" menit");
+function openDlg(p,type){
+  bmode={type,pc:p}; const l=leftMs(p);
+  $("dTitle").textContent=(type==="book"?"Booking ":"Antre ")+p.id;
+  $("dLead").textContent=type==="book"?`PC ${p.id} (${p.zone==="vip"?"VIP":"Reguler"}) sedang kosong. Isi nama member, lalu kirim lewat WhatsApp.`:`PC ${p.id} sedang dipakai${l!=null?", kosong sekitar "+fmtSisa(l)+" lagi":""}. Isi nama member untuk mengantre PC ini.`;
+  $("fEta").hidden=type!=="book"; $("rTime").hidden=type!=="book";
+  $("dWa").textContent=type==="book"?"Kirim booking lewat WhatsApp":"Kirim antrean lewat WhatsApp";
+  $("dErr").hidden=true; $("dOk").hidden=true;
+  try{ $("dUser").value=localStorage.getItem("gr_user")||$("dUser").value; }catch(e){}
+  updateLink(); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+function message(){
+  const u=$("dUser").value.trim(), p=bmode.pc, l=leftMs(p);
+  if(bmode.type==="book") return `Halo ${NAMA_WARNET}, saya mau booking PC ${p.id}.\nUsername member: ${u}\nPerkiraan sampai: ${$("dEta").value} menit lagi.\nSaya paham PC akan dilepas jika saya belum datang dalam ${BATAS_DATANG} menit setelah dikonfirmasi.`;
+  return `Halo ${NAMA_WARNET}, saya mau antre PC ${p.id} (sedang dipakai${l!=null?", sisa sekitar "+fmtSisa(l):""}).\nUsername member: ${u}\nMohon dikabari saat PC ini kosong.`;
+}
+function updateLink(){
+  const a=$("dWa"), u=$("dUser").value.trim(), num=NOMOR_WA.replace(/\D/g,"");
+  if(!u){ a.classList.add("dim"); a.href="#"; return; }
+  a.classList.remove("dim"); a.href=num?`https://wa.me/${num}?text=${encodeURIComponent(message())}`:"#";
+}
+["dUser","dEta"].forEach(id=>{ $(id).addEventListener("input",()=>{$("dErr").hidden=true;updateLink();}); $(id).addEventListener("change",updateLink); });
+$("dWa").addEventListener("click",e=>{
+  const num=NOMOR_WA.replace(/\D/g,""), u=$("dUser").value.trim();
+  if(!u){ e.preventDefault(); $("dErr").textContent="Isi nama / username member dulu. Hanya untuk member."; $("dErr").hidden=false; $("dUser").focus(); return; }
+  try{ localStorage.setItem("gr_user",u); }catch(err){}
+  const p=bmode.pc, type=bmode.type;
+  if(!num){ e.preventDefault(); $("dOk").textContent="Nomor WhatsApp warnet belum diatur, jadi antrean hanya dicatat di HP ini (contoh)."; $("dOk").hidden=false; }
+  else updateLink();
+  setTimeout(()=>{ dlg.close&&dlg.close(); setMyQ(p,type,u); showFloor(p.f); scrollToPc(p); toast(type==="book"?`Booking ${p.id} dikirim. Tunggu konfirmasi operator.`:`Kamu masuk antrean ${p.id}.`); }, num?300:1600);
 });
+$("dCancel").addEventListener("click",()=>dlg.close?dlg.close():dlg.removeAttribute("open"));
+dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
+$("iBook").addEventListener("click",()=>sel&&openDlg(sel,"book"));
+$("iQueue").addEventListener("click",()=>sel&&openDlg(sel,"antre"));
 
-$("dCancel").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
-dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-$("qBtn").addEventListener("click", openQueue);
-$("dCancelQueue").addEventListener("click", () => {
-  const p = pcStates.find(x => x.id === selectedId);
-  if (p && p.queueUser) {
-    p.queueUser = null;
-    p.holdEnd = null;
-    removeQueueNPC(p.id);
-    saveQueues();
-    syncVisuals();
-    updateDetailPanel();
-  }
-});
-
-// ===== FIREBASE REALTIME STREAM =====
-function applyFirebaseData(data) {
-  if (!data) return;
-  if (typeof data.hb === "number") hb = data.hb;
-  if (Array.isArray(data.pcs) && data.pcs.length) {
-    const prevMap = Object.fromEntries(pcStates.map(x => [x.id, x]));
-    const incMap = Object.fromEntries(data.pcs.map(x => [x.id, x]));
-
-    pcStates = PC_CATALOG.map(meta => {
-      const prev = prevMap[meta.id] || {};
-      const inc = incMap[meta.id] || { busy: false, sisa: null };
-      const busy = Boolean(inc.busy);
-      let _end = null;
-
-      if (busy) {
-        if (typeof inc.end === "number") _end = inc.end;
-        else if (typeof inc.sisa === "number") {
-          const sameSisa = prev.busy && prev.sisa === inc.sisa && prev._end;
-          _end = sameSisa ? prev._end : Date.now() + inc.sisa * 60000;
-        } else if (prev.busy && prev._end) {
-          _end = prev._end;
-        }
-      }
-
-      let queueUser = prev.queueUser || null;
-      let holdEnd = prev.holdEnd || null;
-
-      if (prev.busy && !busy && queueUser && !holdEnd) {
-        holdEnd = Date.now() + HOLD_MINUTES * 60000;
-        showOperatorSpeech(`${meta.id} kosong! Countdown 10 menit untuk ${queueUser}`);
-      }
-
-      if (!prev.busy && busy) {
-        if (queueUser) {
-          queueUser = null;
-          holdEnd = null;
-          removeQueueNPC(meta.id);
-        }
-        spawnCustomerForPC(meta, false);
-      } else if (prev.busy && !busy) {
-        removeCustomerForPC(meta.id, true);
-      }
-
-      return { ...meta, busy, sisa: inc.sisa ?? null, _end, queueUser, holdEnd };
-    });
-
-    saveQueues();
-    syncVisuals();
-    updateDetailPanel();
-  }
-  tickClock();
-}
-
-function connectFirebase() {
-  if (!FIREBASE_URL) {
-    $("updText").textContent = "FIREBASE_URL kosong";
-    return;
-  }
-  const es = new EventSource(FIREBASE_URL.replace(/\/$/, "") + "/status.json");
-  const onData = e => {
-    try {
-      const m = JSON.parse(e.data);
-      if (m.path === "/") applyFirebaseData(m.data);
-      else if (m.path === "/hb") { hb = m.data; tickClock(); }
-      else if (m.path === "/pcs") applyFirebaseData({ pcs: m.data });
-    } catch (err) {}
-  };
-  es.addEventListener("put", onData);
-  es.addEventListener("patch", onData);
-  es.addEventListener("cancel", () => {
-    es.close();
-    setTimeout(connectFirebase, 5000);
+/* ===================== TAMPILAN KOTAK ===================== */
+const TILEPOS={"GR-02":["f1","1/6"],"GR-01":["f1","2/6"],"GR-10":["f1","4/4"],"GR-09":["f1","5/4"],"GR-15":["f1","4/6"],"GR-14":["f1","5/6"],"GR-08":["f1","7/4"],"GR-07":["f1","8/4"],"GR-13":["f1","7/6"],"GR-12":["f1","8/6"],"GR-05":["f1","4/2"],"GR-04":["f1","5/2"],"GR-03":["f1","7/2"],
+"VIP-10":["rk","2/2"],"VIP-08":["rk","3/2"],"VIP-07":["rk","4/2"],"VIP-06":["rk","5/2"],
+"VIP-05":["rn","2/3"],"VIP-09":["rn","3/3"],"VIP-04":["rn","4/3"],"VIP-03":["rn","5/3"],"VIP-02":["rn","4/2"],"VIP-01":["rn","5/2"]};
+const FIG='<svg class="fig" viewBox="0 0 38 34" aria-hidden="true"><g class="chair"><rect x="22" y="15" width="12" height="3.5" rx="1.7"/><rect x="31" y="4" width="3.5" height="14" rx="1.7"/><rect x="27" y="18" width="2.5" height="9"/><rect x="22" y="27" width="12" height="2.5" rx="1.2"/></g><rect class="mon" x="1" y="5" width="16" height="12" rx="2"/><rect class="scr" x="2.5" y="6.5" width="13" height="9" rx="1"/><rect x="8" y="17" width="2.5" height="4" fill="#4b5563"/><rect x="4" y="21" width="11" height="2" rx="1" fill="#4b5563"/><g class="ppl"><path class="bodyp" d="M20 30q8-15 16 0z"/><circle class="head" cx="28" cy="10" r="5"/><path class="hair" d="M23 9.5a5 5 0 0 1 10 0q-4-2.5-10 0z"/><rect class="hand h1" x="15" y="18" width="7" height="2.6" rx="1.3"/><rect class="hand h2" x="15" y="21.5" width="7" height="2.6" rx="1.3"/></g><g class="ghost"><path d="M20 30q8-15 16 0z" fill="#94a3b8"/><circle cx="28" cy="10" r="5" fill="#cbd5e1"/></g></svg>';
+const MFIG='<svg class="mfig" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 25q8-14 16 0z" fill="#facc15" stroke="#7a5b00"/><circle cx="11" cy="8" r="5.5" fill="#f3cba5" stroke="#7a5b00"/><path d="M5.6 7.5a5.5 5.5 0 0 1 10.8 0q-5-3-10.8 0z" fill="#2a1d14"/></svg>';
+function makeTiles(){
+  const shirts=SHIRT.filter(c=>c!=="#e5e7eb"&&c!=="#111827");
+  PCLIST.forEach(p=>{
+    const [box,area]=TILEPOS[p.id], b=document.createElement("button");
+    b.type="button"; b.className="tile free"; b.style.gridArea=area; b.style.setProperty("--shirt",pick(shirts));
+    b.innerHTML=`<b class="tid"></b>${FIG}<span class="tst"></span><span class="tbar"><i></i></span><span class="tcta"></span>${MFIG}`;
+    b.querySelector(".tid").textContent=p.id;
+    b.addEventListener("click",()=>select(p));
+    $(box==="f1"?"tiles-f1":box).appendChild(b); p.tile=b; p._vb=null;
   });
 }
-
-function tickClock() {
-  const full = pcStates.length > 0 && pcStates.every(p => p.busy);
-  $("queueBar").classList.toggle("hidden", !full);
-  $("queueBar").classList.toggle("flex", full);
-  const s = soonest();
-  $("qInfo").textContent = full && s ? `Paling cepat kosong: ${s.id}, sekitar ${fmtSisa(s._end - Date.now())} lagi.` : "";
-
-  $("clock").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-  syncVisuals();
-  updateDetailPanel();
-
-  if (!hb) return;
-  const sec = Math.max(0, Math.round((Date.now() - hb) / 1000));
-  $("updText").textContent = sec < 40 ? "Live 3D" : `Diperbarui ${sec >= 60 ? Math.floor(sec / 60) + " menit" : sec + " detik"} lalu`;
-  const stale = $("staleBanner");
-  stale.classList.toggle("hidden", sec < 120);
-}
-
-let lastFrameTime = performance.now();
-function animate() {
-  requestAnimationFrame(animate);
-  const now = performance.now();
-  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-  lastFrameTime = now;
-
-  if (camAnim.active) {
-    camera.position.lerp(camAnim.desiredPos, 0.08);
-    controls.target.lerp(camAnim.desiredTarget, 0.08);
-    if (
-      camera.position.distanceTo(camAnim.desiredPos) < 0.08 &&
-      controls.target.distanceTo(camAnim.desiredTarget) < 0.08
-    ) {
-      camAnim.active = false;
-    }
-  }
-  controls.update();
-
-  updateNPCs(dt, now / 1000);
-
-  const bubble = $("opSpeech");
-  if (bubble && operatorNpc) {
-    const pos = new THREE.Vector3(-6.8, 2.3, 12.2);
-    pos.project(camera);
-    const container = $("canvasContainer");
-    bubble.style.left = `${(pos.x * 0.5 + 0.5) * container.clientWidth}px`;
-    bubble.style.top = `${(-(pos.y * 0.5) + 0.5) * container.clientHeight}px`;
-  }
-
-  renderer.render(scene, camera);
-}
-
-window.onload = function () {
-  document.querySelectorAll(".cam-btn").forEach(btn => {
-    btn.addEventListener("click", () => setCameraPreset(btn.dataset.cam));
+function updateTiles(){
+  PCLIST.forEach(p=>{
+    const b=p.tile; if(!b) return; const l=leftMs(p), mq=myQ&&myQ.id===p.id;
+    const st=!p.busy?"free":(l!=null&&l<=10*60000?"low":"busy");
+    if(p._vb!==null&&p._vb!==p.busy){ b._anim=p.busy?"in flash":"out flash"; clearTimeout(b._t); b._t=setTimeout(()=>{b._anim="";},1100); }
+    p._vb=p.busy;
+    const cls="tile "+st+(mq?" mq":"")+(sel===p?" sel":"")+(b._anim?" "+b._anim:"");
+    if(b.className!==cls) b.className=cls;
+    b.querySelector(".tst").textContent=!p.busy?(mq?(myQ.type==="book"?"Dibooking":"Giliranmu!"):"Kosong"):(l!=null?fmtSisa(l):"Dipakai");
+    b.querySelector(".tcta").textContent=mq?(myQ.type==="book"?"Booking kamu":"Antrean kamu"):(!p.busy?"Booking":"Antre");
+    b.querySelector(".tbar i").style.width=(l!=null?Math.max(3,Math.min(100,l/(180*60000)*100)):100)+"%";
+    b.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai"+(l!=null?", sisa "+fmtSisa(l):"")+", ketuk untuk antre":"kosong, ketuk untuk booking"}`);
   });
+  const q=$("lmQ"), n=mode==="sim"?queue.length:0;
+  if(q&&q.childElementCount!==n){ q.innerHTML=""; for(let i=0;i<n;i++){ const d=document.createElement("i"); d.style.animationDelay=(i*0.12)+"s"; q.appendChild(d);} }
+}
+function celebrate(p){
+  const b=p.tile; if(!b) return; const cols=["#facc15","#22c55e","#38bdf8","#f472b6","#f97316"];
+  for(let i=0;i<16;i++){ const s=document.createElement("span"); s.className="conf"; const a=Math.random()*Math.PI*2, r=30+Math.random()*45;
+    s.style.setProperty("--dx",Math.cos(a)*r+"px"); s.style.setProperty("--dy",Math.sin(a)*r+"px"); s.style.background=cols[i%5]; b.appendChild(s); setTimeout(()=>s.remove(),1200); }
+}
+function setView(v){
+  document.body.dataset.view=v;
+  $("vKotak").setAttribute("aria-pressed",String(v==="kotak")); $("vDenah").setAttribute("aria-pressed",String(v==="denah"));
+  try{ localStorage.setItem("gr_view",v); }catch(e){}
+  if(v==="denah") requestAnimationFrame(()=>{ sizeCanvas("f1"); sizeCanvas("f2"); });
+}
+$("vKotak").addEventListener("click",()=>setView("kotak"));
+$("vDenah").addEventListener("click",()=>setView("denah"));
 
-  $("themeBtn").addEventListener("click", () => {
-    const html = document.documentElement;
-    const isDark = html.classList.toggle("dark");
-    $("themeIcon").textContent = isDark ? "☀️ Terang" : "🌙 Gelap";
-    if (scene) {
-      const col = isDark ? 0x0b111b : 0xe2e8f0;
-      scene.background = new THREE.Color(col);
-      scene.fog = new THREE.FogExp2(col, 0.01);
-    }
-  });
-
-  initThree();
-  loadSavedQueues();
-  syncVisuals();
-  updateDetailPanel();
-  setCameraPreset("all");
-  animate();
-  connectFirebase();
-  setInterval(tickClock, 1000);
-};
+/* ===================== MULAI ===================== */
+makeLabels(); makeTiles();
+if(MODE_AWAL!=="live") $("simCard").hidden=false;
+{ let v0="kotak"; try{ v0=localStorage.getItem("gr_view")||"kotak"; }catch(e){} setView(v0); }
+const mobile=window.innerWidth<760;
+["f1","f2"].forEach(k=>{ Z[k]=mobile?1.4:1; $("st-"+k).style.setProperty("--z",Z[k]); sizeCanvas(k); });
+if(mobile) requestAnimationFrame(()=>["f1","f2"].forEach(k=>{ const vp=$("vp-"+k); vp.scrollLeft=vp.scrollWidth; }));
+setMode(MODE_AWAL);
+let last=performance.now(), uiT=0;
+function frame(ts){
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(mode==="sim"){ simNow+=dt*1000*(fast?60:1); simTick(dt); }
+  walkT-=dt; if(walkT<=0){ walkT=rnd(5,12); passerby(); }
+  staffT-=dt; if(staffT<=0){ staffT=rnd(16,30); deliver(); }
+  agents.forEach(a=>{ a.moving=false; updAgent(a,dt); });
+  agents=agents.filter(a=>!a.dead);
+  const t=ts/1000;
+  ["f1","f2"].forEach(k=>{ if(CV[k].offsetParent) drawFloor(FL[k],t); });
+  uiT-=dt; if(uiT<=0){ uiT=0.5; refreshUI(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
