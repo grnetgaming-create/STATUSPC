@@ -77,7 +77,7 @@ aside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
 .btn.mine{background:#facc15;border-color:#facc15;color:#2b2100}
 .btn.dim{opacity:.55}
-.btn.ghost{background:transparent}
+.btn.ghost,.btn.bgh{background:transparent}
 .btns{display:grid;gap:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .check{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px}
@@ -191,7 +191,166 @@ body[data-view="denah"] .tiles{display:none}
   .sheet-x{display:inline-flex}
 }
 @media (prefers-reduced-motion:reduce){.tag,.info,.toast{transition:none}}
+
+/* ===== GAMING MODERN ===== */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#05060f;--panel:#0a0d20;--ink:#eaf0ff;--muted:#8a94c8;--line:#1f2852;--tbg:#070a18;--accent:#8b5cff;--free:#39ff88;--free-bg:#0b3a26;--busy:#a5b8ff;--busy-bg:#161f4d;--low:#ffb020;--low-bg:#3a2a08;--shadow:0 0 0 1px rgba(139,92,255,.18),0 12px 34px rgba(0,0,0,.55)}
+body{background:#05060f;font-family:"Rajdhani","Plus Jakarta Sans",sans-serif;font-size:16px;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -10% 0;z-index:-2;background:radial-gradient(700px 420px at 12% 0,rgba(139,92,255,.30),transparent 65%),radial-gradient(700px 420px at 92% 8%,rgba(0,229,255,.20),transparent 65%),radial-gradient(600px 400px at 50% 110%,rgba(255,46,151,.16),transparent 65%);animation:orb 14s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-10%;height:70%;z-index:-1;background-image:linear-gradient(rgba(139,92,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,255,.35) 1px,transparent 1px);background-size:56px 56px;transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000,transparent 85%);mask-image:linear-gradient(to top,#000,transparent 85%);animation:grid 3.5s linear infinite;opacity:.5;pointer-events:none}
+@keyframes grid{to{background-position:0 56px}}
+@keyframes orb{to{transform:translate3d(2%,3%,0) scale(1.08)}}
+h1,.chip b,.fhead h2,.pcid,dialog h3{font-family:"Orbitron","Rajdhani",sans-serif;letter-spacing:.05em}
+h1{font-weight:900;background:linear-gradient(90deg,#fff 0,#b79cff 40%,#00e5ff 70%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:drop-shadow(0 0 14px rgba(139,92,255,.55))}
+@keyframes shine{to{background-position:-200% 0}}
+.sub{color:#8a94c8}
+.mode{background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.4)}
+.mode.live{background:rgba(57,255,136,.12);color:#39ff88;border-color:rgba(57,255,136,.45);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{box-shadow:0 0 12px rgba(57,255,136,.6)}}
+.floor,.card,.chip,.seg{background:linear-gradient(180deg,rgba(16,21,50,.78),rgba(8,11,28,.88));border:1px solid rgba(139,92,255,.28);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 10px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+.floor{position:relative}
+.floor::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;background:linear-gradient(90deg,transparent,#8b5cff,#00e5ff,transparent);filter:drop-shadow(0 0 6px #8b5cff)}
+.fhead h2{font-size:15px;font-weight:800;color:#fff;text-transform:uppercase}
+.fhead small{color:#39ff88;font-weight:700;letter-spacing:.06em}
+.tiles{background:rgba(3,5,14,.65);border:1px solid #171f45}
+.tile{--c1:#6d5dfc;--c2:#00c8ff;position:relative;overflow:hidden;color:#dfe6ff;font-family:"Rajdhani",sans-serif;border-radius:8px;border:1.5px solid transparent;background:linear-gradient(160deg,#10163a,#070a1c) padding-box,linear-gradient(135deg,var(--c1),var(--c2)) border-box;box-shadow:0 0 14px -4px var(--c1),inset 0 0 22px rgba(0,0,0,.45)}
+.tile::before{content:"";position:absolute;left:5px;top:5px;width:11px;height:11px;border-left:2px solid var(--c2);border-top:2px solid var(--c2);opacity:.9;border-radius:2px 0 0 0;pointer-events:none}
+.tile::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);transform:skewX(-20deg);animation:sweep 5s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+@keyframes sweep{0%,70%{left:-60%}100%{left:130%}}
+.fig,.mfig,.ghost{display:none!important}
+.tid{position:relative;font:800 13px "Orbitron",sans-serif;letter-spacing:.08em;color:#c9d4ff;padding-left:8px}
+.tst{position:relative;font:700 24px/1.05 "Rajdhani",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 12px rgba(165,184,255,.55);padding-left:8px}
+.tcta{margin-right:0!important;padding-left:8px;font:700 11px "Rajdhani",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c2)}
+.tbar{margin-right:0!important;height:7px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.tbar i{border-radius:2px;background:repeating-linear-gradient(110deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px),linear-gradient(90deg,var(--c1),var(--c2));background-size:16px 100%,100% 100%;animation:flow .8s linear infinite;box-shadow:0 0 10px var(--c2)}
+@keyframes flow{to{background-position:16px 0,0 0}}
+.tile.free{--c1:#39ff88;--c2:#00e5ff;background:linear-gradient(160deg,#0a3a2b,#041a14) padding-box,conic-gradient(from var(--a),#39ff88,#00e5ff 25%,transparent 45%,#39ff88 60%,transparent 80%,#39ff88) border-box;animation:spin 3.2s linear infinite;box-shadow:0 0 22px -3px rgba(57,255,136,.55),inset 0 0 26px rgba(57,255,136,.14)}
+@keyframes spin{to{--a:360deg}}
+.tile.free .tst{color:#39ff88;font-size:26px;text-shadow:0 0 14px rgba(57,255,136,.9),0 0 30px rgba(57,255,136,.5);animation:txt 2s ease-in-out infinite}
+@keyframes txt{50%{text-shadow:0 0 8px rgba(57,255,136,.6)}}
+.tile.free .tid{color:#fff}
+.tile.free .tbar{display:none}
+.tile.busy .tst{text-shadow:0 0 12px rgba(139,92,255,.9)}
+.tile.low{--c1:#ffb020;--c2:#ff3d6e;background:linear-gradient(160deg,#3a2506,#1a0d05) padding-box,linear-gradient(135deg,var(--c1),var(--c2)) border-box;animation:hot 1s ease-in-out infinite}
+@keyframes hot{0%,100%{box-shadow:0 0 10px -2px #ffb020,inset 0 0 18px rgba(255,176,32,.1)}50%{box-shadow:0 0 26px 0 #ff5a3d,inset 0 0 26px rgba(255,90,61,.28)}}
+.tile.low .tst{color:#ffc24d;text-shadow:0 0 14px rgba(255,120,40,.9)}
+.tile.mq{--c1:#00e5ff;--c2:#ff2e97;box-shadow:0 0 0 2px rgba(0,229,255,.5),0 0 26px rgba(255,46,151,.5)}
+.tile.sel{outline:2px solid #fff;outline-offset:2px}
+.tile:hover{transform:translateY(-2px) scale(1.02);z-index:3}
+.tile.in,.tile.out{animation:glitch .9s steps(3)}
+@keyframes glitch{0%{transform:translateX(-4px);filter:hue-rotate(120deg) brightness(1.8)}30%{transform:translateX(4px) skewX(6deg)}60%{transform:translateX(-2px);filter:none}100%{transform:none}}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:scale(0);animation:rip .6s ease-out forwards;z-index:4}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.desk{background:linear-gradient(90deg,#2a3470,#6d5dfc,#2a3470);box-shadow:0 0 12px rgba(109,93,252,.7)}
+.lm{border:1.5px dashed #232d5c;color:#6a76b4;background:rgba(255,255,255,.012);font:700 12px "Rajdhani",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.lm.stairs{border:1.5px solid #3a3f8a;background:repeating-linear-gradient(90deg,rgba(139,92,255,.25) 0 7px,rgba(139,92,255,.05) 7px 13px)}
+.room2{border:1.5px solid #2a3470;background:rgba(139,92,255,.05)}
+.room2 h4{color:#9aa6ff;font-family:"Orbitron",sans-serif;font-size:10px}
+.chip{color:#8a94c8;font-weight:700;letter-spacing:.04em}
+.chip b{font-size:18px;text-shadow:0 0 12px currentColor}
+.chip.q b{color:#ffb020}
+.seg button{font:700 14px "Rajdhani",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.seg button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:linear-gradient(90deg,#8b5cff,#00b8ff);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(139,92,255,.7)}
+.tabs button{background:rgba(10,13,32,.9);font:700 15px "Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.btn{font:700 16px "Rajdhani",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(20,27,66,.8);border:1px solid #2a3470;color:#eaf0ff}
+.btn.wa{background:linear-gradient(90deg,#14c25e,#39ff88);color:#03210f;border:0;box-shadow:0 0 18px rgba(57,255,136,.4)}
+.btn.mine{background:linear-gradient(90deg,#00b8ff,#8b5cff);color:#fff;border:0;box-shadow:0 0 18px rgba(0,184,255,.4)}
+select,input{background:#050814;border-color:#2a3470;color:#eaf0ff}
+dialog{background:#0a0d20;border:1px solid #3a3f8a;color:#eaf0ff;box-shadow:0 0 50px rgba(139,92,255,.4)}
+.badge.free{color:#39ff88;background:#0b3a26}
+.toast{background:linear-gradient(90deg,#00b8ff,#8b5cff);color:#fff;font-family:"Rajdhani",sans-serif;font-size:16px}
+.conf{box-shadow:0 0 8px currentColor}
+/* ===== Kartu Google Maps ===== */
+.maps{position:relative;overflow:hidden;border-color:rgba(255,176,32,.45)!important}
+.maps::before{content:"";position:absolute;inset:-1px;background:conic-gradient(from var(--a),transparent 0 70%,rgba(255,176,32,.55),transparent);animation:spin 5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:1.5px;border-radius:inherit;pointer-events:none}
+.mhead{display:flex;align-items:center;gap:12px}
+.pin{width:38px;height:38px;flex:none;filter:drop-shadow(0 0 8px rgba(255,90,61,.8));animation:pinb 1.6s ease-in-out infinite}
+@keyframes pinb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.mname{font:800 15px "Orbitron",sans-serif;color:#fff;letter-spacing:.05em}
+.stars{display:inline-flex;gap:3px;font-size:22px;line-height:1}
+.stars span{color:#ffb020;text-shadow:0 0 12px rgba(255,176,32,.9);display:inline-block;animation:starpop .6s cubic-bezier(.3,1.8,.5,1) both,twinkle 3s ease-in-out infinite}
+.stars span:nth-child(1){animation-delay:.05s,.6s}.stars span:nth-child(2){animation-delay:.15s,1s}.stars span:nth-child(3){animation-delay:.25s,1.4s}.stars span:nth-child(4){animation-delay:.35s,1.8s}.stars span:nth-child(5){animation-delay:.45s,2.2s}
+@keyframes starpop{from{transform:scale(0) rotate(-90deg);opacity:0}}
+@keyframes twinkle{50%{transform:scale(1.18);filter:brightness(1.5)}}
+.mrate{font:700 13px "Rajdhani",sans-serif;color:#ffd27a;letter-spacing:.06em}
+.rev{position:relative;min-height:76px;margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border-left:3px solid #ffb020}
+.rev blockquote{margin:0;font-size:14.5px;line-height:1.35;color:#e5ebff;animation:revin .7s ease both}
+.rev cite{display:block;margin-top:6px;font:700 12px "Rajdhani",sans-serif;font-style:normal;color:#ffb020;letter-spacing:.08em}
+@keyframes revin{from{opacity:0;transform:translateX(14px)}}
+.btn.rate{position:relative;overflow:hidden;background:linear-gradient(90deg,#ffb020,#ff5a3d,#ff2e97,#ffb020);background-size:250% 100%;animation:rbtn 4s linear infinite;color:#1b0a00;border:0;text-decoration:none;box-shadow:0 0 22px rgba(255,90,61,.45)}
+@keyframes rbtn{to{background-position:-250% 0}}
+.btn.rate::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 3s ease-in-out infinite}
+.rate-strip{display:none}
+body.tv .rate-strip{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;text-align:center;padding:2px 20px 14px;font:700 clamp(15px,1.2vw,24px) "Rajdhani",sans-serif;color:#e5ebff}
+body.tv .rate-strip .stars{font-size:clamp(20px,1.7vw,34px)}
+body.tv .rate-strip q{quotes:none;color:#ffd27a;animation:revin .7s ease both}
+body.tv .rate-strip cite{font-style:normal;color:#ffb020;letter-spacing:.08em}
+body.tv .tid{font-size:clamp(14px,1.15vw,23px)}
+body.tv .tst{font-size:clamp(20px,1.7vw,36px)}
+body.tv .tile.free .tst{font-size:clamp(22px,1.9vw,40px)}
+body.tv .tbar,body.tv .tcta{margin-right:0!important}
+body.tv .tvfoot{color:#8a94c8;font-family:"Rajdhani",sans-serif}
+body.tv .tvfoot b{color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.7)}
+@media (max-width:380px){.tid{font-size:11.5px}.tst{font-size:20px}.tile.free .tst{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* fix ukuran teks */
+.tid{padding-left:6px;font-size:12.5px}
+.tst{font-size:clamp(17px,5.2vw,22px);padding-left:6px;white-space:nowrap}
+.tile.free .tst{font-size:clamp(17px,5vw,21px)}
+.tcta{padding-left:6px;letter-spacing:.12em;font-size:10.5px}
+.tile{padding-right:6px}
+@media (min-width:761px){.tst{font-size:20px}.tile.free .tst{font-size:21px}}
+body.tv .tst{font-size:clamp(20px,1.7vw,36px)}
+body.tv .tile.free .tst{font-size:clamp(20px,1.8vw,38px)}
+/* estetika */
+.fhead h2{display:flex;align-items:center;gap:9px}
+.fhead h2::before{content:"";width:6px;height:20px;border-radius:3px;background:linear-gradient(#8b5cff,#00e5ff);box-shadow:0 0 12px #8b5cff}
+.tiles{padding:12px;gap:8px;border-radius:14px;background:radial-gradient(500px 260px at 50% 0,rgba(139,92,255,.10),transparent 70%),rgba(3,5,14,.7)}
+.room2{border-radius:14px;gap:8px;padding:8px;background:linear-gradient(180deg,rgba(139,92,255,.10),rgba(0,229,255,.03));box-shadow:inset 0 0 30px rgba(139,92,255,.10)}
+.room2 h4{letter-spacing:.2em;color:#b3a2ff}
+.desk{border-radius:6px;width:6px;justify-self:center;background:linear-gradient(180deg,#00e5ff,#8b5cff);box-shadow:0 0 14px rgba(0,229,255,.7)}
+.void{display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px dashed rgba(139,92,255,.28);background:radial-gradient(circle at 50% 50%,rgba(139,92,255,.18),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px);overflow:hidden}
+.void span{font:900 clamp(20px,6vw,30px) "Orbitron",sans-serif;letter-spacing:.35em;writing-mode:vertical-rl;color:rgba(139,92,255,.28);text-shadow:0 0 18px rgba(139,92,255,.6);animation:txt 3s ease-in-out infinite}
+.lm{border-radius:12px;border-color:rgba(139,92,255,.22)}
+@media (max-width:760px){.tile.free .tst{font-size:clamp(15px,4.4vw,20px);letter-spacing:0}.tile{padding-left:8px}}
+/* estetika v3 */
+html{background:#05060f}
+body{background-image:radial-gradient(1px 1px at 20px 30px,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 90px 120px,rgba(156,200,255,.5),transparent),radial-gradient(1.5px 1.5px at 160px 60px,rgba(201,170,255,.55),transparent),radial-gradient(1px 1px at 130px 170px,rgba(255,255,255,.4),transparent);background-size:200px 200px;background-color:#05060f}
+.chip{border-radius:999px;padding:6px 14px 6px 12px;gap:7px;align-items:center}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#39ff88;box-shadow:0 0 10px #39ff88;flex:none;animation:blink 2s ease-in-out infinite}
+.chip.q::before{background:#ffb020;box-shadow:0 0 10px #ffb020}
+.chip.clock::before,.chip.mine::before{display:none}
+.chip.clock{border-color:rgba(0,229,255,.35)}
+.floor{border-radius:20px;padding:12px}
+.floor::after{content:"";position:absolute;right:-1px;bottom:-1px;width:70px;height:70px;border-right:2px solid rgba(0,229,255,.55);border-bottom:2px solid rgba(0,229,255,.55);border-radius:0 0 20px 0;filter:drop-shadow(0 0 6px #00e5ff);pointer-events:none}
+.gauge{position:relative;height:18px;margin:0 4px 10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#39ff88,#00e5ff);box-shadow:0 0 14px rgba(0,229,255,.7);transition:width .8s cubic-bezier(.3,1,.4,1)}
+.gauge.mid i{background:linear-gradient(90deg,#8b5cff,#00e5ff)}
+.gauge.hot i{background:linear-gradient(90deg,#ffb020,#ff2e97)}
+.gauge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px "Rajdhani",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tile{border-radius:12px;box-shadow:0 8px 22px -10px var(--c1),0 0 14px -6px var(--c1),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(0,0,0,.4)}
+.tile::before{left:auto;right:8px;top:8px;width:7px;height:7px;border:0;border-radius:50%;background:var(--c2);box-shadow:0 0 10px var(--c2),0 0 2px #fff;animation:blink 2.4s ease-in-out infinite}
+.tile.free::before{background:#39ff88;box-shadow:0 0 14px #39ff88}
+.tile.low::before{background:#ff5a3d;box-shadow:0 0 14px #ff5a3d}
+.tile.free{box-shadow:0 10px 30px -10px rgba(57,255,136,.7),0 0 24px -4px rgba(57,255,136,.5),inset 0 0 26px rgba(57,255,136,.14)}
+#tiles-f2 .tile.busy{--c1:#ff4fd8;--c2:#ffb020}
+.tid{font-size:12px;letter-spacing:.14em;color:#aab6f0}
+.tst{letter-spacing:.01em}
+.tbar{height:6px;border-radius:99px;margin-top:7px}
+.tbar i{border-radius:99px}
+.tiles{border-radius:16px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.room2 h4{display:flex;align-items:center;gap:8px}
+.room2 h4::before{content:"";width:14px;height:2px;background:linear-gradient(90deg,#00e5ff,transparent);box-shadow:0 0 8px #00e5ff}
+.btn{border-radius:14px}
+.btn.rate,.btn.wa,.btn.mine{box-shadow:0 8px 24px -8px currentColor}
+.maps{border-radius:20px!important}
+.rev{border-radius:14px;background:linear-gradient(135deg,rgba(255,176,32,.08),rgba(255,255,255,.02))}
+.rev blockquote{font-size:15px}
+.seg{border-radius:999px}.seg button{border-radius:999px}
+@media (prefers-reduced-motion:reduce){.gauge i{transition:none}}
+.acts .btn{white-space:normal;font-size:15px;letter-spacing:.04em;padding:11px 8px;text-align:center}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body data-view="kotak">
 <header class="top">
@@ -234,11 +393,9 @@ body[data-view="denah"] .tiles{display:none}
     <div class="fhead"><div><h2>Lantai 2 · VIP</h2><small id="sF2"></small></div>
       <div class="zoom"><button data-k="f2" data-z="-1" aria-label="Perkecil">−</button><button data-k="f2" data-z="1" aria-label="Perbesar">+</button></div></div>
     <div class="tiles" id="tiles-f2">
-      <div class="lm stairs" style="grid-column:1;grid-row:1">Tangga dari lantai 1</div>
-      <div class="room2" id="rk" style="grid-column:2;grid-row:1"><h4>RUANGAN KIRI</h4><div class="lm" style="grid-column:1;grid-row:2/4">Sofa</div><div class="desk" style="grid-column:3;grid-row:2/6"></div></div>
-      <div class="lm" style="grid-column:1/-1;grid-row:2;min-height:30px">Lorong</div>
-      <div class="lm" style="grid-column:1;grid-row:3">Lounge &amp; vending</div>
-      <div class="room2" id="rn" style="grid-column:2;grid-row:3"><h4>RUANGAN KANAN</h4><div class="lm" style="grid-column:2;grid-row:2/4">Sofa</div><div class="desk" style="grid-column:4;grid-row:2/6"></div><div class="desk" style="grid-column:1;grid-row:4/6"></div></div>
+      <div class="lm stairs" style="grid-column:1;grid-row:1/3">Tangga dari lantai 1</div>
+      <div class="room2" id="rk" style="grid-column:2;grid-row:1"><h4>RUANGAN KIRI</h4><div class="void" style="grid-column:1;grid-row:2/6"><span>VIP</span></div><div class="desk" style="grid-column:3;grid-row:2/6"></div></div>
+      <div class="room2" id="rn" style="grid-column:2;grid-row:2"><h4>RUANGAN KANAN</h4><div class="void" style="grid-column:2;grid-row:2/4"><span>VIP</span></div><div class="desk" style="grid-column:4;grid-row:2/6"></div><div class="desk" style="grid-column:1;grid-row:4/6"></div></div>
     </div>
     <div class="vp" id="vp-f2"><div class="stage" id="st-f2"><canvas id="cv-f2" aria-label="Denah lantai 2, ruang VIP"></canvas><div class="layer" id="lay-f2"></div></div></div>
     <p class="hint">Geser denah untuk melihat sisi lain. Ketuk PC untuk detail.</p>
@@ -261,7 +418,7 @@ body[data-view="denah"] .tiles{display:none}
           <button class="btn wa" id="iBook" type="button">Booking PC ini</button>
           <button class="btn mine" id="iQueue" type="button">Antre PC ini</button>
           <button class="btn" id="iCancel" type="button">Batalkan antrean saya</button>
-          <button class="btn ghost sheet-x" id="iClose" type="button">Tutup</button>
+          <button class="btn bgh sheet-x" id="iClose" type="button">Tutup</button>
         </div>
       </div>
     </div>
@@ -273,6 +430,11 @@ body[data-view="denah"] .tiles{display:none}
         <div><span class="sw" style="background:#f59e0b"></span>Sisa 10 menit atau kurang</div>
         <div><span class="sw" style="background:#fff;box-shadow:0 0 0 3px #facc15 inset"></span>Antrean / booking kamu</div>
       </div>
+    </div>
+    <div class="card maps" id="mapsCard">
+      <div class="mhead"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="#ff3d5a"/><circle cx="12" cy="9" r="2.8" fill="#fff"/></svg><div><div class="mname">GR NET</div><div class="stars" aria-label="Bintang 5"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div> <span class="mrate" id="mRate"></span></div></div>
+      <div class="rev" id="mRev" aria-live="polite"></div>
+      <a class="btn rate" id="rateBtn" target="_blank" rel="noopener" href="#">Lihat &amp; beri rating di Google Maps</a>
     </div>
     <div class="card" id="simCard" hidden>
       <h3>Kontrol</h3>
@@ -305,6 +467,7 @@ body[data-view="denah"] .tiles{display:none}
     <label class="field" id="fEta">Perkiraan sampai
       <select id="dEta"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option></select>
     </label>
+    <label class="field" id="fWaNo" hidden>No. WhatsApp (opsional, agar operator bisa mengabari)<input id="dWaNo" type="tel" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx"></label>
     <ul class="rules">
       <li>Khusus member terdaftar.</li>
       <li id="rTime">Harus datang dalam <b class="bt">15 menit</b> setelah dikonfirmasi operator.</li>
@@ -313,7 +476,7 @@ body[data-view="denah"] .tiles{display:none}
     <p class="err" id="dErr" hidden></p>
     <p class="ok" id="dOk" hidden></p>
     <div class="acts">
-      <button type="button" class="btn ghost" id="dCancel">Batal</button>
+      <button type="button" class="btn bgh" id="dCancel">Batal</button>
       <a class="btn wa" id="dWa" href="#" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
     </div>
   </form>
@@ -321,8 +484,21 @@ body[data-view="denah"] .tiles{display:none}
 
 <script>
 /* ===================== PENGATURAN ===================== */
-const NAMA_WARNET = "WarnetGR RAJEG";
-const NOMOR_WA = "6289502407105";          // ISI nomor WhatsApp booking, format 62xxxxxxxxxx (tanpa + dan tanpa 0 di depan). contoh: "6281234567890"
+const NAMA_WARNET = "WarnetGR";
+const LINK_MAPS = "https://maps.app.goo.gl/BF9L5azbjbCnCsYP8";  // halaman GR NET di Google Maps
+const RATING_MAPS = "";     // isi sesuai Google Maps Bapak, contoh "4.9" (kosongkan jika tidak ingin ditampilkan)
+const JUMLAH_ULASAN = "";   // isi sesuai Google Maps, contoh "120"
+// Salin ulasan BINTANG 5 yang ASLI dari Google Maps Bapak ke daftar ini (nama dan isi persis seperti aslinya). Contoh format:
+//   { nama: "Nama Pengulas", teks: "Isi ulasan persis seperti di Google Maps" },
+const ULASAN = [
+  { nama: "Rayhan Fauzan", teks: "Tempatnya enak, harganya terjangkau ditambah dengan spek + gear yang mantep jadi enak dan nyaman buat ngegame dalam waktu yang lama" },
+  { nama: "Kahfi", teks: "seru banget, tempat nya juga nyaman, harga terjangkau, worth it lah pokonya" },
+  { nama: "Zaidan Zuhair", teks: "Speknya gacor cmn gampang pegel main disini untuk ac diruangan atas yg dikanan asli dingin bgt enak bat dan buat harga mayan affordable lah buat kalangan anak sekolah" },
+  { nama: "KRISSTAN GAMING", teks: "tempat bagus, operator nya ramah2, pelayanan OK" },
+  { nama: "masskyy 80", teks: "Bintang 5 pokoknya buat op yang jaga malem malem klo yg siang atau pagi rada stecu ga sopan klo di minta tolong suka ngedumel di depan konsumen langsung tapi kalo op yang malem malem biasanya sopan segitu aja selebihnya enak enak aja buat main PB dan roblox/ yang lainya tergantung kenyamanan masing masing" },
+  { nama: "Iky", teks: "Bagus, enak dan ga kumuh" },
+];
+const NOMOR_WA = "6289502407105";   // nomor WhatsApp booking (format 62xxxxxxxxxx)
 const BATAS_DATANG = 15;      // menit
 const FIREBASE_URL = "https://statuswarnet-default-rtdb.asia-southeast1.firebasedatabase.app";
 const MODE_AWAL = new URLSearchParams(location.search).get("mode") || "live";  // "live" = data asli dari Firebase. Untuk mencoba animasi: tambahkan ?mode=sim di akhir alamat
@@ -358,8 +534,6 @@ block(F2,1,1,8,17);
 block(F2,15,0,1,19); block(F2,15,18,15,1); block(F2,18,18,2,1,0);
 block(F2,15,24,15,1); block(F2,18,24,2,1,0); block(F2,15,24,1,18);
 block(F2,27,1,2,17); block(F2,27,25,2,16); block(F2,16,34,2,7);
-block(F2,16,3,2,5); block(F2,16,26,2,5);
-block(F2,1,37,2,3); block(F2,4,40,5,1); block(F2,13,19,1,1);
 
 const STAIRS = { f1:{x:17,y:6}, f2:{x:5,y:18} };
 const PAY = {x:12,y:36}, POST = {x:12,y:39};
@@ -490,9 +664,9 @@ function spawnMine(){
   const [sx,sy]=standCell(p); mineAgent.bubble=null;
   mineAgent.tasks.push({t:"say",s:myQ.type==="book"?"Otw "+p.id+"!":"Ikut antre "+p.id,d:2},{t:"go",f:p.f,x:sx,y:sy},{t:"face",d:p.face==="L"?"L":"R"},{t:"hop"});
 }
-function setMyQ(p,type,user){
+function setMyQ(p,type,user,wa){
   if(mineAlive()&&myQ&&myQ.id!==p.id){ mineAgent.mine=false; mineAgent.bubble=null; mineAgent.tasks=[{t:"say",s:"Pindah antrean",d:1.2},...exitTasks()]; mineAgent=null; }
-  myQ={id:p.id,type,user,t:Date.now()}; saveQ(); spawnMine();
+  myQ={id:p.id,type,user,t:Date.now()}; saveQ(); spawnMine(); fbSend(myQ,wa);
   if(mode==="sim"){
     if(type==="book") setTimeout(()=>{ if(myQ&&myQ.id===p.id&&!p.busy&&mineAlive()){ simTake(p,mineAgent); mineAgent.tasks=[{t:"say",s:"Dikonfirmasi operator!",d:1.6}]; toSeatTasks(mineAgent,p); myQ=null; saveQ(); toast(`Booking ${p.id} dikonfirmasi (simulasi).`); celebrate(p); refreshUI(); } },9000);
     else if(p.end) p.end=Math.min(p.end, now()+(fast?3:0.25)*60000);
@@ -500,6 +674,7 @@ function setMyQ(p,type,user){
   refreshUI();
 }
 function clearMyQ(walkAway){
+  fbDelete(myQ);
   if(walkAway&&mineAlive()){ mineAgent.mine=false; mineAgent.bubble=null; mineAgent.tasks=[{t:"say",s:"Nggak jadi deh",d:1.4},...exitTasks()]; }
   myQ=null; saveQ(); refreshUI();
 }
@@ -558,14 +733,14 @@ function applyData(list){
   if(!Array.isArray(list)) return;
   list.forEach(d=>{
     const p=pcs[ALIAS[d.id]||d.id]; if(!p) return;
-    const was=p.busy; p.busy=!!d.busy;
+    const was=p.busy; p.busy=!!d.busy; p.antre=d.antre||0;
     const key=d.sisa+"|"+d.end;
     if(p._key!==key){ p._key=key; p.end=typeof d.end==="number"?d.end:typeof d.sisa==="number"?Date.now()+d.sisa*60000:null; }
     if(!p.busy){ p.end=null; p._key=null; }
     if(firstData){ if(p.busy) seatNow(p); }
     else if(was!==p.busy){
-      if(p.busy){ if(myQ&&myQ.id===p.id&&mineTakes(p)){ myQ=null; saveQ(); } else if(!p.agent) arriveTo(p); }
-      else { leave(p); if(myQ&&myQ.id===p.id&&myQ.type==="antre"){ toast(`${p.id} sudah kosong! Segera hubungi operator.`); if(mineAlive()){ mineAgent.hop=0.6; say(mineAgent,"Giliranku!",3);} } }
+      if(p.busy){ if(myQ&&myQ.id===p.id&&mineTakes(p)){ fbDelete(myQ); myQ=null; saveQ(); } else if(!p.agent) arriveTo(p); }
+      else { leave(p); if(myQ&&myQ.id===p.id&&myQ.type==="antre"){ toast(`${p.id} sudah kosong! Segera hubungi operator.`); notifyFree(p); if(mineAlive()){ mineAgent.hop=0.6; say(mineAgent,"Giliranku!",3);} } }
     }
   });
   firstData=false; refreshUI();
@@ -662,7 +837,7 @@ function staticF2(c){
   rect(c,16,1,13,17,"#24524f"); rect(c,16,25,13,16,"#2f2b5c");
   c.fillStyle="rgba(255,255,255,.05)"; for(let j=1;j<18;j++) for(let i=16;i<29;i++) if((i+j)%2===0) c.fillRect(i,j,1,1);
   for(let j=25;j<41;j++) for(let i=16;i<29;i++) if((i+j)%2===0) c.fillRect(i,j,1,1);
-  rr(c,3,27,8,7,0.4,"#a8754e"); rr(c,3.3,27.3,7.4,6.4,0.3,"#c08b60"); c.strokeStyle="rgba(120,70,40,.35)"; c.lineWidth=0.06; c.strokeRect(3.7,27.7,6.6,5.6);
+  
   wall(c,0,0,30,1); wall(c,0,0,1,42); wall(c,29,0,1,42); wall(c,0,41,30,1);
   wall(c,15,0,1,18); wall(c,15,18,3,1); wall(c,20,18,10,1); wall(c,15,24,3,1); wall(c,20,24,10,1); wall(c,15,25,1,16);
   for(const y of [18,24]){ rect(c,18,y,2,1,"#d2b98d"); rect(c,17.85,y,0.15,1,"#222b38"); rect(c,20,y,0.15,1,"#222b38"); }
@@ -672,11 +847,7 @@ function staticF2(c){
   c.fillStyle="rgba(255,255,255,.55)"; for(let i=0;i<3;i++){ const y=12+i*1.1; c.beginPath(); c.moveTo(4.2,y); c.lineTo(5,y+0.6); c.lineTo(5.8,y); c.lineTo(5.8,y+0.25); c.lineTo(5,y+0.85); c.lineTo(4.2,y+0.25); c.fill(); }
   rr(c,21,0.15,2.6,0.6,0.12,"#f2f5f8"); rr(c,21,24.15,2.6,0.6,0.12,"#f2f5f8");
   desk(c,27,1,2,17); desk(c,27,25,2,16); desk(c,16,34,2,7);
-  sofa(c,16,3,2,5); sofa(c,16,26,2,5);
-  rr(c,1.05,37.05,1.9,2.9,0.15,"#c62f3a"); rr(c,1.25,37.3,1.2,2.3,0.08,"#1d2a3a");
-  for(let j=0;j<5;j++) for(let i=0;i<3;i++) rr(c,1.35+i*0.36,37.42+j*0.42,0.26,0.3,0.05,["#fb3","#3cf","#f55","#7e5"][(i+j)%4]);
-  rr(c,4.05,40.1,4.9,0.8,0.2,"#7a5638"); rr(c,4.2,40.2,4.6,0.5,0.15,"#936a48");
-  plant(c,13,19);
+  
 }
 
 /* ===================== GAMBAR DINAMIS ===================== */
@@ -764,7 +935,7 @@ function fmtSisa(ms){ const m=Math.ceil(ms/60000); if(m<=0) return "Habis"; cons
 const pct=(v,tot)=>(v/tot*100)+"%";
 function makeLabels(){
   [["f1","TOILET",9.5,2.4,"dark"],["f1","TANGGA KE VIP",10.5,7,""],["f1","PINTU MASUK",5,39.6,"dark"],["f1","OPERATOR",12.5,39.7,"dark"],["f1","ANTRE",10.5,26.3,"dark"],
-   ["f2","TANGGA",5,8,""],["f2","RUANGAN KIRI",20,10.5,""],["f2","RUANGAN KANAN",20,32.3,""],["f2","LOUNGE",7,30.5,""]]
+   ["f2","TANGGA",5,8,""],["f2","RUANGAN KIRI",20,10.5,""],["f2","RUANGAN KANAN",20,32.3,""]]
   .forEach(([fk,s,x,y,cls])=>{ const d=document.createElement("div"); d.className="room "+cls; d.textContent=s; d.style.left=pct(x,FL[fk].w); d.style.top=pct(y,FL[fk].h); $("lay-"+fk).appendChild(d); });
   PCLIST.forEach(p=>{
     const f=FL[p.f], b=document.createElement("button"); b.type="button"; b.className="tag free";
@@ -791,7 +962,7 @@ function refreshUI(){
   if(mode!=="sim"&&hb){ const s=Math.max(0,Math.round((Date.now()-hb)/1000)); $("upd").textContent=s<40?"Data asli, diperbarui langsung":`Diperbarui ${s>=60?Math.floor(s/60)+" menit":s+" detik"} lalu`; document.body.classList.toggle("is-stale",s>=120); }
   if(myQ&&Date.now()-myQ.t>ANTRE_KEDALUWARSA*60000) clearMyQ(true);
   if(mode==="sim"&&myQ&&myQ.type==="antre"){ const q=pcs[myQ.id]; if(!q.busy&&mineTakes(q)){ simTake(q,mineAgent); toast(`Giliran kamu! ${q.id} sudah kosong (simulasi).`); myQ=null; saveQ(); } }
-  updateTiles();
+  updateTiles(); updateGauge();
   if(sel) fillInfo();
 }
 function fillInfo(){
@@ -850,7 +1021,7 @@ function openDlg(p,type){
   bmode={type,pc:p}; const l=leftMs(p);
   $("dTitle").textContent=(type==="book"?"Booking ":"Antre ")+p.id;
   $("dLead").textContent=type==="book"?`PC ${p.id} (${p.zone==="vip"?"VIP":"Reguler"}) sedang kosong. Isi nama member, lalu kirim lewat WhatsApp.`:`PC ${p.id} sedang dipakai${l!=null?", kosong sekitar "+fmtSisa(l)+" lagi":""}. Isi nama member untuk mengantre PC ini.`;
-  $("fEta").hidden=type!=="book"; $("rTime").hidden=type!=="book";
+  $("fEta").hidden=type!=="book"; $("rTime").hidden=type!=="book"; $("fWaNo").hidden=type!=="antre"; try{ $("dWaNo").value=localStorage.getItem("gr_wano")||""; }catch(e){}
   $("dWa").textContent=type==="book"?"Kirim booking lewat WhatsApp":"Kirim antrean lewat WhatsApp";
   $("dErr").hidden=true; $("dOk").hidden=true;
   try{ $("dUser").value=localStorage.getItem("gr_user")||$("dUser").value; }catch(e){}
@@ -871,10 +1042,12 @@ $("dWa").addEventListener("click",e=>{
   const num=NOMOR_WA.replace(/\D/g,""), u=$("dUser").value.trim();
   if(!u){ e.preventDefault(); $("dErr").textContent="Isi nama / username member dulu. Hanya untuk member."; $("dErr").hidden=false; $("dUser").focus(); return; }
   try{ localStorage.setItem("gr_user",u); }catch(err){}
-  const p=bmode.pc, type=bmode.type;
+  const p=bmode.pc, type=bmode.type, wano=($("dWaNo").value||"").replace(/[^0-9+]/g,"");
+  try{ if(wano) localStorage.setItem("gr_wano",wano); }catch(err){}
+  if(type==="antre") askNotif();
   if(!num){ e.preventDefault(); $("dOk").textContent="Nomor WhatsApp warnet belum diatur, jadi antrean hanya dicatat di HP ini (contoh)."; $("dOk").hidden=false; }
   else updateLink();
-  setTimeout(()=>{ dlg.close&&dlg.close(); setMyQ(p,type,u); showFloor(p.f); scrollToPc(p); toast(type==="book"?`Booking ${p.id} dikirim. Tunggu konfirmasi operator.`:`Kamu masuk antrean ${p.id}.`); }, num?300:1600);
+  setTimeout(()=>{ dlg.close&&dlg.close(); setMyQ(p,type,u,wano); showFloor(p.f); scrollToPc(p); toast(type==="book"?`Booking ${p.id} dikirim. Tunggu konfirmasi operator.`:`Kamu masuk antrean ${p.id}.`); }, num?300:1600);
 });
 $("dCancel").addEventListener("click",()=>dlg.close?dlg.close():dlg.removeAttribute("open"));
 dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
@@ -907,7 +1080,7 @@ function updateTiles(){
     const cls="tile "+st+(mq?" mq":"")+(sel===p?" sel":"")+(b._anim?" "+b._anim:"");
     if(b.className!==cls) b.className=cls;
     b.querySelector(".tst").textContent=!p.busy?(mq?(myQ.type==="book"?"Dibooking":"Giliranmu!"):"Kosong"):(l!=null?fmtSisa(l):"Dipakai");
-    b.querySelector(".tcta").textContent=mq?(myQ.type==="book"?"Booking kamu":"Antrean kamu"):(!p.busy?"Booking":"Antre");
+    b.querySelector(".tcta").textContent=mq?(myQ.type==="book"?"Booking kamu":"Antrean kamu"):(!p.busy?"Booking":"Antre"+(p.antre?" \u00B7 "+p.antre:""));
     b.querySelector(".tbar i").style.width=(l!=null?Math.max(3,Math.min(100,l/(180*60000)*100)):100)+"%";
     b.setAttribute("aria-label",`${p.id}: ${p.busy?"dipakai"+(l!=null?", sisa "+fmtSisa(l):"")+", ketuk untuk antre":"kosong, ketuk untuk booking"}`);
   });
@@ -928,8 +1101,60 @@ function setView(v){
 $("vKotak").addEventListener("click",()=>setView("kotak"));
 $("vDenah").addEventListener("click",()=>setView("denah"));
 
+/* ===================== GOOGLE MAPS ===================== */
+function renderMaps(){
+  const dasar=(RATING_MAPS?`${RATING_MAPS} dari 5`:"")+(JUMLAH_ULASAN?` · ${JUMLAH_ULASAN} ulasan`:"");
+  const r=$("mRate"); if(r) r.textContent=dasar;
+  const rb=$("rateBtn"); if(rb) rb.href=LINK_MAPS;
+  const box=$("mRev"), tv=$("tvMaps"); let i=0;
+  const show=()=>{
+    const u=ULASAN.length?ULASAN[i%ULASAN.length]:null; i++;
+    if(box){ box.innerHTML=""; const q=document.createElement("blockquote"), c=document.createElement("cite");
+      q.textContent=u?"“"+u.teks+"”":"Ulasan asli dari pelanggan GR NET bisa dibaca di Google Maps."; c.textContent=u?"★★★★★  "+u.nama+" · Google Maps":"Google Maps"; box.append(q,c); }
+    if(tv){ tv.innerHTML='<span class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span>'; const q=document.createElement("q"), c=document.createElement("cite");
+      q.textContent=u?"“"+u.teks+"”":"Puas main di GR NET? Beri bintang di Google Maps"; c.textContent=u?"— "+u.nama+" (Google Maps)":(dasar?dasar:""); tv.append(q,c); }
+  };
+  show(); if(ULASAN.length>1) setInterval(show,7000);
+}
+document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".tile"); if(!t) return; const r=t.getBoundingClientRect(), d=Math.max(r.width,r.height)*1.6, s=document.createElement("span"); s.className="rip"; s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`; t.appendChild(s); setTimeout(()=>s.remove(),650); });
+function updateGauge(){
+  [["f1","reg"],["f2","vip"]].forEach(([k,z])=>{
+    const sec=$("sec-"+k); let g=sec.querySelector(".gauge");
+    if(!g){ g=document.createElement("div"); g.className="gauge"; g.innerHTML="<i></i><b></b>"; sec.querySelector(".fhead").after(g); }
+    const all=PCLIST.filter(p=>p.zone===z), busy=all.filter(p=>p.busy).length, pct=all.length?Math.round(busy/all.length*100):0;
+    g.firstChild.style.width=pct+"%"; g.lastChild.textContent=pct+"% terisi";
+    g.className="gauge"+(pct>=90?" hot":pct>=60?" mid":"");
+  });
+}
+/* ===================== ANTREAN KE OPERATOR & NOTIFIKASI ===================== */
+function fbBase(){ return FIREBASE_URL.replace(/\/$/,"")+"/antrean/"; }
+function fbSend(q,wa){
+  if(mode!=="live"||!FIREBASE_URL) return;
+  const body={nama:q.user,jenis:q.type==="book"?"booking":"antre",t:{".sv":"timestamp"}}; if(wa) body.wa=wa;
+  fetch(fbBase()+encodeURIComponent(q.id)+".json",{method:"POST",body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{
+    if(j&&j.name){ q.fid=j.name; if(myQ===q) saveQ(); }
+    else toast("Antrean belum tercatat di server warnet. Tetap kirim lewat WhatsApp ya.");
+  }).catch(()=>toast("Antrean belum tercatat di server warnet. Tetap kirim lewat WhatsApp ya."));
+}
+function fbDelete(q){
+  if(!q||!q.fid||mode!=="live"||!FIREBASE_URL) return;
+  fetch(fbBase()+encodeURIComponent(q.id)+"/"+encodeURIComponent(q.fid)+".json",{method:"DELETE"}).catch(()=>{});
+}
+function askNotif(){
+  try{ if("Notification" in window&&Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+  try{ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
+}
+function notifyFree(p){
+  try{ navigator.vibrate&&navigator.vibrate([300,150,300,150,500]); }catch(e){}
+  try{ const A=window.AudioContext||window.webkitAudioContext, a=new A(); [660,880,1100].forEach((f,i)=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.value=.15; o.start(a.currentTime+i*.18); o.stop(a.currentTime+i*.18+.14); }); }catch(e){}
+  if(!("Notification" in window)||Notification.permission!=="granted") return;
+  const title=p.id+" sudah kosong!", opt={body:"Giliran kamu. Segera datang ke "+NAMA_WARNET+" dalam "+BATAS_DATANG+" menit.",tag:"pc-"+p.id,requireInteraction:true};
+  const direct=()=>{ try{ new Notification(title,opt); }catch(e){} };
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt):direct()).catch(direct); else direct();
+}
 /* ===================== MULAI ===================== */
 makeLabels(); makeTiles();
+renderMaps();
 if(MODE_AWAL!=="live") $("simCard").hidden=false;
 { let v0="kotak"; try{ v0=localStorage.getItem("gr_view")||"kotak"; }catch(e){} setView(v0); }
 const mobile=window.innerWidth<760;
